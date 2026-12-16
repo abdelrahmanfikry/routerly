@@ -495,13 +495,13 @@
         <div id="detectResult" style="margin-top:14px"></div>
       </div>
       <div class="card pad0" id="frameWrap" style="margin-top:16px;display:none">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border);background:var(--surface-2);gap:10px;flex-wrap:wrap">
           <span id="frameUrl" style="font-family:monospace;font-size:13px;color:var(--muted)"></span>
-          <button class="btn sm ghost" onclick="window.open(document.getElementById('routerFrame').src,'_blank')"><span data-i18n="br_newtab">تبويب جديد</span></button>
+          <button class="btn sm grad" onclick="openRouterTab()"><span data-i18n="br_newtab">افتح في تبويب جديد</span></button>
         </div>
-        <iframe id="routerFrame" style="width:100%;height:560px;border:none;background:#fff"></iframe>
+        <div id="frameHint" style="display:none;padding:12px 16px;font-size:12.5px;line-height:1.6;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,transparent);border-bottom:1px solid var(--border)"></div>
+        <iframe id="routerFrame" style="width:100%;height:520px;border:none;background:#fff"></iframe>
       </div>
-      <div class="note" style="margin-top:16px">ℹ️ <span data-i18n="br_note">لأسباب أمان المتصفح، فتح صفحة الراوتر جوه الموقع بيشتغل أحسن لما تسطّب Routerly كتطبيق على جهازك أو تشغّله محليًا. لو ظهرت فاضية، استخدم «تبويب جديد».</span></div>
     </section>
 
     </div>
@@ -846,11 +846,18 @@ function showCaps(k){
 function openRouter(){
   let v=(document.getElementById('routerIp').value.trim()||'192.168.1.1');
   if(!/^https?:\/\//i.test(v)) v=(/localhost|127\.0\.0\.1/.test(v)?'http://':'https://')+v;
+  const isBridge=/localhost|127\.0\.0\.1/.test(v);
   const w=document.getElementById('frameWrap');
   document.getElementById('frameUrl').textContent=v;
   document.getElementById('routerFrame').src=v;
+  const hint=document.getElementById('frameHint');
+  if(hint){
+    hint.style.display=isBridge?'none':'block';
+    if(!isBridge)hint.textContent=T('لو الصفحة فضلت فاضية أو ظهر خطأ: يا إمّا إنت مش متصل بشبكة الراوتر دلوقتي (لازم تكون على واي فاي البيت)، يا إمّا راوترك بيمنع العرض الداخلي لأسباب أمان. في الحالتين اضغط «افتح في تبويب جديد» للتحكم الكامل، أو شغّل الجسر المحلي.','If the page stays blank or errors: either you are not connected to the router network right now (you must be on its Wi-Fi), or your router blocks embedding for security. Either way, use "Open in new tab" for full control, or run the local bridge.');
+  }
   w.style.display='block';hydicons(w);
 }
+function openRouterTab(){const v=document.getElementById('frameUrl').textContent;if(v)window.open(v,'_blank');}
 function useBridge(){document.getElementById('routerIp').value='http://localhost:7788';openRouter();toast(T('وضع الجسر المحلي — لازم البرنامج شغّال','Local bridge mode — bridge must be running'))}
 
 /* ===== network map ===== */

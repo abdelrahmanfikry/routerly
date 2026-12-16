@@ -303,6 +303,7 @@
       <button class="iconbtn" onclick="go2('logs')" title="التنبيهات"><i data-ic="bell"></i><span class="ping"></span></button>
     </div>
     <div class="content">
+    <div id="demoBanner" style="display:none;align-items:center;justify-content:space-between;gap:12px;background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);padding:10px 16px;border-radius:12px;margin-bottom:18px;font-size:13.5px;font-weight:600"><span data-i18n="demo_banner">⚠ بيانات نموذجية للعرض فقط — مش بياناتك الحقيقية</span><button class="btn sm ghost" onclick="toggleDemo(false)" data-i18n="demo_exit">إخفاء النموذج</button></div>
 
     <!-- HOME -->
     <section class="page active" id="home">
@@ -545,7 +546,21 @@ function svg(n){const P={
   logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
   screen:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
   map:'<path d="M9 4L3 7v13l6-3 6 3 6-3V4l-6 3-6-3z"/><path d="M9 4v13M15 7v13"/>',
-  vpn:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'
+  vpn:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  tv:'<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/>',
+  console:'<path d="M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.6 1.5L15 14H9l-1.4 1.5A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5z"/><path d="M6 12h2M7 11v2M16 12h.01M18 13h.01"/>',
+  laptop:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.5 1.5c0 1.5-2 2-2 3M12 17h.01"/>',
+  router:'<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 17h.01M11 17h3M12 13V9a4 4 0 0 1 4-4M12 13V7"/>',
+  book:'<path d="M5 4h12a2 2 0 0 1 2 2v14H6a2 2 0 0 0-2 2V6a2 2 0 0 1 1-2z"/><path d="M5 18h14"/>',
+  moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  alert:'<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  speed:'<circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/>',
+  ad:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 15v-4a2 2 0 0 1 4 0v4M8 13h4M16 9v6"/>'
 };return '<svg viewBox="0 0 24 24">'+(P[n]||'')+'</svg>'}
 function hydicons(r){(r||document).querySelectorAll('i[data-ic]').forEach(function(e){e.innerHTML=svg(e.dataset.ic)})}
 
@@ -565,6 +580,7 @@ welcome:["أهلًا من تاني","Welcome back"],welcome_s:["ادخل على 
 email:["البريد الإلكتروني","Email"],password:["كلمة المرور","Password"],login_do:["دخول","Sign in"],name:["الاسم","Name"],
 no_acc:["معندكش حساب؟","No account?"],create_now:["اعمل واحد دلوقتي","Create one"],have_acc:["عندك حساب؟","Have an account?"],login_now:["سجّل دخول","Sign in"],
 skip_login:["ادخل بدون تسجيل — جرّب على طول","Enter without an account — try now"],skip_hint:["الحساب اختياري. التحكم في راوترك الحقيقي خطوة منفصلة جوّه.","An account is optional. Real router control is a separate step inside."],
+demo_banner:["⚠ بيانات نموذجية للعرض فقط — مش بياناتك الحقيقية","⚠ Sample data for preview only — not your real data"],demo_exit:["إخفاء النموذج","Hide sample"],
 create_h:["اعمل حسابك","Create your account"],create_s:["دقيقة واحدة وتبدأ تتحكم","One minute to get started"],create_do:["إنشاء الحساب","Create account"],
 g_overview:["الرئيسية","Overview"],g_network:["الشبكة","Network"],g_protect:["الحماية","Protection"],g_more:["المزيد","More"],
 nav_home:["لوحة التحكم","Dashboard"],nav_devices:["الأجهزة","Devices"],nav_traffic:["الاستهلاك","Traffic"],nav_wifi:["الواي فاي","Wi-Fi"],
@@ -680,60 +696,57 @@ function go2(id){document.querySelectorAll('.nav[data-page="'+id+'"]').forEach(b
 
 function greet(){const g=document.getElementById("greet");if(!g)return;const s=store.get('session')||{name:""};
   const h=new Date().getHours();const hi=h<12?T("صباح الخير","Good morning"):h<18?T("مساء الخير","Good afternoon"):T("مساء الخير","Good evening");
-  g.textContent=hi+"، "+(s.name||"")+" 👋"}
+  g.textContent=hi+"، "+(s.name||"")}
 
 /* ===== data ===== */
 const DEVICES=[
-  {n:["موبايل عبدالرحمن","Abdelrahman's phone"],mac:"A4:2B:…:19",ic:"📱",use:34,prio:["عادي","Normal"],on:true},
-  {n:["التلفزيون","Smart TV"],mac:"8C:14:…:77",ic:"📺",use:71,prio:["عالي","High"],on:true},
-  {n:["بلايستيشن 5","PlayStation 5"],mac:"B0:05:…:3F",ic:"🎮",use:52,prio:["عالي","High"],on:true},
-  {n:["لابتوب الشغل","Work laptop"],mac:"F0:18:…:A2",ic:"💻",use:22,prio:["عادي","Normal"],on:true},
-  {n:["موبايل سارة","Sara's phone"],mac:"3C:71:…:D4",ic:"📱",use:18,prio:["عادي","Normal"],on:true},
-  {n:["جهاز غير معروف","Unknown device"],mac:"5E:9A:…:01",ic:"❓",use:4,prio:["منخفض","Low"],on:false}
+  {n:["موبايل عبدالرحمن","Abdelrahman's phone"],mac:"A4:2B:…:19",ic:"phone",use:34,prio:["عادي","Normal"],on:true},
+  {n:["التلفزيون","Smart TV"],mac:"8C:14:…:77",ic:"tv",use:71,prio:["عالي","High"],on:true},
+  {n:["بلايستيشن 5","PlayStation 5"],mac:"B0:05:…:3F",ic:"console",use:52,prio:["عالي","High"],on:true},
+  {n:["لابتوب الشغل","Work laptop"],mac:"F0:18:…:A2",ic:"laptop",use:22,prio:["عادي","Normal"],on:true},
+  {n:["موبايل سارة","Sara's phone"],mac:"3C:71:…:D4",ic:"phone",use:18,prio:["عادي","Normal"],on:true},
+  {n:["جهاز غير معروف","Unknown device"],mac:"5E:9A:…:01",ic:"help",use:4,prio:["منخفض","Low"],on:false}
 ];
 const DNS=[
-  {id:"cf",n:["Cloudflare","Cloudflare"],ip:"1.1.1.1 · 1.0.0.1",emo:"⚡",tag:["الأسرع","Fastest"],base:11},
-  {id:"google",n:["Google","Google"],ip:"8.8.8.8 · 8.8.4.4",emo:"🔎",tag:["موثوق","Reliable"],base:17},
-  {id:"quad9",n:["Quad9","Quad9"],ip:"9.9.9.9",emo:"🔒",tag:["خصوصية","Privacy"],base:21},
-  {id:"cff",n:["Cloudflare Family","Cloudflare Family"],ip:"1.1.1.3",emo:"👨‍👩‍👧",tag:["عائلي","Family"],base:13},
-  {id:"adguard",n:["AdGuard","AdGuard"],ip:"94.140.14.14",emo:"🚫",tag:["حجب إعلانات","Ad block"],base:19},
-  {id:"custom",n:["مخصص","Custom"],ip:"— — —",emo:"✏️",tag:["يدوي","Manual"],base:0}
+  {id:"cf",n:["Cloudflare","Cloudflare"],ip:"1.1.1.1 · 1.0.0.1",emo:"speed",tag:["الأسرع","Fastest"],base:11},
+  {id:"google",n:["Google","Google"],ip:"8.8.8.8 · 8.8.4.4",emo:"search",tag:["موثوق","Reliable"],base:17},
+  {id:"quad9",n:["Quad9","Quad9"],ip:"9.9.9.9",emo:"lock",tag:["خصوصية","Privacy"],base:21},
+  {id:"cff",n:["Cloudflare Family","Cloudflare Family"],ip:"1.1.1.3",emo:"users",tag:["عائلي","Family"],base:13},
+  {id:"adguard",n:["AdGuard","AdGuard"],ip:"94.140.14.14",emo:"ban",tag:["حجب إعلانات","Ad block"],base:19},
+  {id:"custom",n:["مخصص","Custom"],ip:"— — —",emo:"cog",tag:["يدوي","Manual"],base:0}
 ];
 let selDns="cf";
-const PRESETS=[{emo:"🎮",n:["وضع الجيم","Gaming"],d:["أولوية للكونسول والكمبيوتر","Priority for console & PC"]},
- {emo:"📚",n:["وضع المذاكرة","Study"],d:["يحجب السوشيال ميديا","Blocks social media"]},
- {emo:"🌙",n:["وضع النوم","Sleep"],d:["يقفل أجهزة الأطفال","Pauses kids' devices"]},
- {emo:"🎬",n:["وضع الفرجة","Movie"],d:["أولوية للتلفزيون","Priority for the TV"]}];
+const PRESETS=[{emo:"console",n:["وضع الجيم","Gaming"],d:["أولوية للكونسول والكمبيوتر","Priority for console & PC"]},
+ {emo:"book",n:["وضع المذاكرة","Study"],d:["يحجب السوشيال ميديا","Blocks social media"]},
+ {emo:"moon",n:["وضع النوم","Sleep"],d:["يقفل أجهزة الأطفال","Pauses kids' devices"]},
+ {emo:"film",n:["وضع الفرجة","Movie"],d:["أولوية للتلفزيون","Priority for the TV"]}];
 let SITES=[["tiktok.com"],["ads-tracker.net"]];
 const SESSIONS=[{d:["آيفون عبدالرحمن","Abdelrahman's iPhone"],loc:["القاهرة، مصر","Cairo, EG"],t:["الآن","now"]},
  {d:["كروم — ويندوز","Chrome — Windows"],loc:["الرياض، السعودية","Riyadh, SA"],t:["من ساعة","1h ago"]}];
-const LOGS=[["🔔",["جهاز جديد دخل الشبكة: جهاز غير معروف","New device joined: Unknown device"],["من 5 دقائق","5 min ago"],"w"],
- ["🛡️",["جدار الحماية صدّ محاولة اتصال خارجية","Firewall blocked an external attempt"],["من 20 دقيقة","20 min ago"],"g"],
- ["⚡",["تم تطبيق Cloudflare DNS تلقائيًا","Applied Cloudflare DNS automatically"],["من ساعة","1h ago"],"i"],
- ["🌙",["تفعّل وضع النوم على أجهزة الأطفال","Sleep mode activated for kids","g"],["الساعة 12:00","12:00 AM"],"g"],
- ["🔄",["إعادة تشغيل الراوتر","Router restarted"],["أمس","Yesterday"],"i"]];
+const LOGS=[["bell",["جهاز جديد دخل الشبكة: جهاز غير معروف","New device joined: Unknown device"],["من 5 دقائق","5 min ago"],"w"],
+ ["shield",["جدار الحماية صدّ محاولة اتصال خارجية","Firewall blocked an external attempt"],["من 20 دقيقة","20 min ago"],"g"],
+ ["speed",["تم تطبيق Cloudflare DNS تلقائيًا","Applied Cloudflare DNS automatically"],["من ساعة","1h ago"],"i"],
+ ["moon",["تفعّل وضع النوم على أجهزة الأطفال","Sleep mode activated for kids"],["الساعة 12:00","12:00 AM"],"g"],
+ ["refresh",["إعادة تشغيل الراوتر","Router restarted"],["أمس","Yesterday"],"i"]];
 
 /* ===== render ===== */
+let DEMO=false;
+function toggleDemo(v){DEMO=v;render();if(DEMO)startLive();else drawLive();}
+function emptyState(h){return '<div style="text-align:center;padding:34px 20px;color:var(--muted)"><div style="width:42px;height:42px;margin:0 auto 12px;color:var(--border);font-size:42px">'+svg('router')+'</div><p style="font-size:13.5px;margin-bottom:14px;max-width:320px;margin-inline:auto">'+T('اتصل بالراوتر لعرض بياناتك الحقيقية','Connect your router to see your real data')+'</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn grad sm" onclick="go2(\'browser\')">'+T('اتصل بالراوتر','Connect router')+'</button><button class="btn ghost sm" onclick="toggleDemo(true)">'+T('عرض نموذج','Preview sample')+'</button></div></div>';}
 function render(){
-  const tu=document.getElementById("topUse");if(tu)tu.innerHTML=DEVICES.slice(0,4).map(d=>`
-    <div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px"><span>${d.ic} ${d.n[LANG]}</span><b>${d.use}%</b></div><div class="bar"><i style="width:${d.use}%"></i></div></div>`).join("");
-  barChart("weekChart",[18,24,15,32,28,41,22],LANG?["Sa","Su","Mo","Tu","We","Th","Fr"]:["س","ح","ن","ث","ر","خ","ج"]);
-  const dt=document.getElementById("devTable");if(dt)dt.innerHTML=DEVICES.map((d,i)=>`
-    <tr><td><div class="devname"><div class="devicon">${d.ic}</div><div>${d.n[LANG]}<small>${d.mac}</small></div></div></td>
-    <td style="width:150px"><div class="bar"><i style="width:${d.use}%"></i></div></td>
-    <td><span class="pill ${d.prio[LANG]==='High'||d.prio[0]==='عالي'?'i':''}">${d.prio[LANG]}</span></td>
-    <td>${d.on?`<span class="pill g"><span class="dot"></span>${T("متصل","Online")}</span>`:`<span class="pill b"><span class="dot"></span>${T("محجوب","Blocked")}</span>`}</td>
-    <td style="text-align:end"><button class="btn sm ghost" onclick="toggleDev(${i})">${d.on?T("حجب","Block"):T("فك الحجب","Unblock")}</button></td></tr>`).join("");
-  const dc=document.getElementById("dnsCards");if(dc)dc.innerHTML=DNS.map(d=>`
-    <div class="card dns-card ${d.id===selDns?'sel':''}" onclick="selectDns('${d.id}')"><h4>${d.emo} ${d.n[LANG]}</h4><div class="ips">${d.ip}</div><span class="tag">${d.tag[LANG]}</span></div>`).join("");
-  const pg=document.getElementById("presetGrid");if(pg)pg.innerHTML=PRESETS.map((p,i)=>`
-    <div class="card preset" onclick="applyPreset(${i})"><div class="emo">${p.emo}</div><h4>${p.n[LANG]}</h4><p>${p.d[LANG]}</p></div>`).join("");
-  const bl=document.getElementById("blockList");if(bl)bl.innerHTML=SITES.map((s,i)=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 13px;background:var(--surface-2);border-radius:11px;margin-bottom:8px"><span style="font-family:monospace;font-size:13.5px">🚫 ${s[0]}</span><button class="iconbtn" style="width:30px;height:30px;font-size:13px;border:none;background:none" onclick="SITES.splice(${i},1);persist();render()">✕</button></div>`).join("")||`<p style="color:var(--muted);font-size:13px">${T("مفيش مواقع محجوبة","No blocked sites")}</p>`;
-  const rs=document.getElementById("remSessions");if(rs)rs.innerHTML=SESSIONS.map(s=>`
-    <tr><td><div class="devname"><div class="devicon">📱</div>${s.d[LANG]}</div></td><td>${s.loc[LANG]}</td><td>${s.t[LANG]}</td><td style="text-align:end"><button class="btn sm danger" onclick="toast('${T("تم إنهاء الجلسة","Session ended")}')">${T("إنهاء","End")}</button></td></tr>`).join("");
-  const ll=document.getElementById("logList");if(ll)ll.innerHTML=LOGS.map(l=>`
-    <div style="display:flex;gap:13px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--border)"><div class="devicon">${l[0]}</div><div style="flex:1"><div style="font-size:14px;font-weight:600">${l[1][LANG]}</div><div style="font-size:12px;color:var(--muted)">${l[2][LANG]}</div></div><span class="pill ${l[3]}"><span class="dot"></span></span></div>`).join("");
+  const db=document.getElementById('demoBanner');if(db)db.style.display=DEMO?'flex':'none';
+  const dl=document.getElementById('dl');if(dl)dl.innerHTML=DEMO?'92 <small>Mbps</small>':'—';
+  const ul=document.getElementById('ul');if(ul)ul.innerHTML=DEMO?'38 <small>Mbps</small>':'—';
+  const tu=document.getElementById("topUse");
+  if(tu)tu.innerHTML=DEMO?DEVICES.slice(0,4).map(d=>'<div style="margin-bottom:13px"><div style="display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px"><span style="display:flex;align-items:center;gap:8px">'+svg(d.ic)+d.n[LANG]+'</span><b>'+d.use+'%</b></div><div class="bar"><i style="width:'+d.use+'%"></i></div></div>').join(""):emptyState();
+  barChart("weekChart",DEMO?[18,24,15,32,28,41,22]:null,LANG?["Sa","Su","Mo","Tu","We","Th","Fr"]:["س","ح","ن","ث","ر","خ","ج"]);
+  const dt=document.getElementById("devTable");
+  if(dt)dt.innerHTML=DEMO?DEVICES.map((d,i)=>'<tr><td><div class="devname"><div class="devicon">'+svg(d.ic)+'</div><div>'+d.n[LANG]+'<small>'+d.mac+'</small></div></div></td><td style="width:150px"><div class="bar"><i style="width:'+d.use+'%"></i></div></td><td><span class="pill '+(d.prio[0]==='عالي'?'i':'')+'">'+d.prio[LANG]+'</span></td><td>'+(d.on?'<span class="pill g"><span class="dot"></span>'+T("متصل","Online")+'</span>':'<span class="pill b"><span class="dot"></span>'+T("محجوب","Blocked")+'</span>')+'</td><td style="text-align:end"><button class="btn sm ghost" onclick="toggleDev('+i+')">'+(d.on?T("حجب","Block"):T("فك الحجب","Unblock"))+'</button></td></tr>').join(""):'<tr><td colspan="5">'+emptyState()+'</td></tr>';
+  const dc=document.getElementById("dnsCards");if(dc)dc.innerHTML=DNS.map(d=>'<div class="card dns-card '+(d.id===selDns?'sel':'')+'" onclick="selectDns(\''+d.id+'\')"><h4><span style="display:inline-flex;color:var(--accent)">'+svg(d.emo)+'</span> '+d.n[LANG]+'</h4><div class="ips">'+d.ip+'</div><span class="tag">'+d.tag[LANG]+'</span></div>').join("");
+  const pg=document.getElementById("presetGrid");if(pg)pg.innerHTML=PRESETS.map((p,i)=>'<div class="card preset" onclick="applyPreset('+i+')"><div class="emo" style="display:inline-flex;color:var(--accent);font-size:30px">'+svg(p.emo)+'</div><h4>'+p.n[LANG]+'</h4><p>'+p.d[LANG]+'</p></div>').join("");
+  const bl=document.getElementById("blockList");if(bl)bl.innerHTML=SITES.map((s,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 13px;background:var(--surface-2);border-radius:11px;margin-bottom:8px"><span style="display:flex;align-items:center;gap:8px;font-family:monospace;font-size:13.5px"><span style="color:var(--bad);display:inline-flex">'+svg('ban')+'</span>'+s[0]+'</span><button class="iconbtn" style="width:30px;height:30px;font-size:13px;border:none;background:none" onclick="SITES.splice('+i+',1);persist();render()">✕</button></div>').join("")||'<p style="color:var(--muted);font-size:13px">'+T("مفيش مواقع محجوبة","No blocked sites")+'</p>';
+  const rs=document.getElementById("remSessions");if(rs)rs.innerHTML=DEMO?SESSIONS.map(s=>'<tr><td><div class="devname"><div class="devicon">'+svg('phone')+'</div>'+s.d[LANG]+'</div></td><td>'+s.loc[LANG]+'</td><td>'+s.t[LANG]+'</td><td style="text-align:end"><button class="btn sm danger" onclick="toast(\''+T("تم إنهاء الجلسة","Session ended")+'\')">'+T("إنهاء","End")+'</button></td></tr>').join(""):'<tr><td colspan="4">'+emptyState()+'</td></tr>';
+  const ll=document.getElementById("logList");if(ll)ll.innerHTML=DEMO?LOGS.map(l=>'<div style="display:flex;gap:13px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--border)"><div class="devicon">'+svg(l[0])+'</div><div style="flex:1"><div style="font-size:14px;font-weight:600">'+l[1][LANG]+'</div><div style="font-size:12px;color:var(--muted)">'+l[2][LANG]+'</div></div><span class="pill '+l[3]+'"><span class="dot"></span></span></div>').join(""):emptyState();
   const ws=document.getElementById('wifiSsid');if(ws&&document.activeElement!==ws){ws.value=WIFI.ssid;}
   const wp=document.getElementById('wifiPass');if(wp&&document.activeElement!==wp){wp.value=WIFI.pass;}
   renderMap();renderFamily();renderThreats();renderVpn();remMsg();greet();hydicons();
@@ -742,18 +755,21 @@ function toggleDev(i){DEVICES[i].on=!DEVICES[i].on;persist();render();toast(DEVI
 function addSite(){const v=newSite.value.trim();if(v){SITES.push([v]);newSite.value="";persist();render();toast(T('اتحجب الموقع','Site blocked'))}}
 function band(b){["b24","b5","bAuto"].forEach(id=>document.getElementById(id).className="btn sm ghost");
   document.getElementById(b==="24"?"b24":b==="5"?"b5":"bAuto").className="btn sm grad"}
-function applyPreset(i){document.getElementById("presetMsg").innerHTML=`<div class="card" style="border-color:var(--good)"><b>${PRESETS[i].emo} ${PRESETS[i].n[LANG]}</b> — ${T("اتفعّل (تجريبي). في النسخة الحقيقية الإعداد ده بيتطبّق على الراوتر فورًا.","Activated (demo). In the real version it applies to the router instantly.")}</div>`}
+function applyPreset(i){document.getElementById("presetMsg").innerHTML=`<div class="card" style="border-color:var(--good)"><b>${PRESETS[i].n[LANG]}</b> — ${T("اتفعّل. هيتطبّق على الراوتر لما تتصل بيه.","Activated. Applies to your router once connected.")}</div>`}
 function remMsg(){const t=document.getElementById("remToggle"),s=document.getElementById("remState");if(!t||!s)return;
   s.innerHTML=t.classList.contains("on")?`<span class="pill g"><span class="dot"></span>${T("مُفعّل — تقدر تتحكم من أي مكان","Enabled — control from anywhere")}</span>`:`<span class="pill b"><span class="dot"></span>${T("مُعطّل — داخل الشبكة فقط","Disabled — local only")}</span>`}
 
 /* bar chart svg */
-function barChart(id,data,labels){const el=document.getElementById(id);if(!el)return;const mx=Math.max(...data),w=100/data.length;
+function barChart(id,data,labels){const el=document.getElementById(id);if(!el)return;
+  if(!data){el.innerHTML=emptyState();return;}const mx=Math.max(...data),w=100/data.length;
   el.innerHTML=`<svg viewBox="0 0 100 60" preserveAspectRatio="none">${data.map((v,i)=>{const h=v/mx*48,x=i*w+w*0.2,bw=w*0.6;return `<rect x="${x}" y="${52-h}" width="${bw}" height="${h}" rx="1.2" fill="url(#g${id})"/><text x="${x+bw/2}" y="58" font-size="3" fill="var(--muted)" text-anchor="middle">${labels[i]}</text><text x="${x+bw/2}" y="${50-h}" font-size="3" fill="var(--muted)" text-anchor="middle">${v}</text>`}).join("")}<defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)" stop-opacity=".5"/></linearGradient></defs></svg>`}
 
 /* live chart */
 let liveData=Array.from({length:30},()=>20+Math.random()*30),liveTimer;
-function startLive(){clearInterval(liveTimer);liveTimer=setInterval(()=>{liveData.push(15+Math.random()*75);liveData.shift();drawLive()},1400);drawLive()}
-function drawLive(){const el=document.getElementById("liveChart");if(!el)return;const mx=100,n=liveData.length;
+function startLive(){clearInterval(liveTimer);if(!DEMO){drawLive();return;}liveTimer=setInterval(()=>{liveData.push(15+Math.random()*75);liveData.shift();drawLive()},1400);drawLive()}
+function drawLive(){const el=document.getElementById("liveChart");if(!el)return;
+  if(!DEMO){el.innerHTML=emptyState();const lm=document.getElementById("liveMbps");if(lm)lm.textContent='—';return;}
+  const mx=100,n=liveData.length;
   const pts=liveData.map((v,i)=>`${i/(n-1)*100},${50-v/mx*44}`).join(" ");
   const area=`0,50 ${pts} 100,50`;
   el.innerHTML=`<svg viewBox="0 0 100 50" preserveAspectRatio="none"><defs><linearGradient id="lv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs><polygon points="${area}" fill="url(#lv)"/><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="1.2"/></svg>`;
@@ -825,11 +841,12 @@ function useBridge(){document.getElementById('routerIp').value='http://localhost
 /* ===== network map ===== */
 function renderMap(){
   const el=document.getElementById('mapBody');if(!el)return;
+  if(!DEMO){el.innerHTML=emptyState();return;}
   const on=DEVICES.filter(d=>d.on);const n=on.length||1;const cx=300,cy=200,R=148;
   const nodes=on.map((d,i)=>{const a=-Math.PI/2+i/n*Math.PI*2;return{d,x:cx+Math.cos(a)*R,y:cy+Math.sin(a)*R}});
   const lines=nodes.map(p=>'<line x1="'+cx+'" y1="'+cy+'" x2="'+p.x+'" y2="'+p.y+'" stroke="var(--border)" stroke-width="2"/>').join('');
-  const dev=nodes.map(p=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="25" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.5"/><text x="'+p.x+'" y="'+(p.y+6)+'" font-size="19" text-anchor="middle">'+p.d.ic+'</text><text x="'+p.x+'" y="'+(p.y+43)+'" font-size="10.5" fill="var(--muted)" text-anchor="middle">'+p.d.n[LANG].slice(0,16)+'</text></g>').join('');
-  el.innerHTML='<svg viewBox="0 0 600 400" style="width:100%;height:auto">'+lines+'<circle cx="'+cx+'" cy="'+cy+'" r="38" fill="url(#rgmap)"/><text x="'+cx+'" y="'+(cy+6)+'" font-size="24" text-anchor="middle">📡</text><text x="'+cx+'" y="'+(cy+95)+'" font-size="12" fill="var(--text)" text-anchor="middle" font-weight="700">'+T('الراوتر','Router')+' · '+on.length+' '+T('أجهزة','devices')+'</text>'+dev+'<defs><radialGradient id="rgmap"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></radialGradient></defs></svg>';
+  const dev=nodes.map(p=>'<g><circle cx="'+p.x+'" cy="'+p.y+'" r="25" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="1.5"/><text x="'+p.x+'" y="'+(p.y+7)+'" font-size="18" font-weight="700" fill="var(--accent)" text-anchor="middle">'+(p.d.n[LANG].trim()[0]||'?')+'</text><text x="'+p.x+'" y="'+(p.y+43)+'" font-size="10.5" fill="var(--muted)" text-anchor="middle">'+p.d.n[LANG].slice(0,16)+'</text></g>').join('');
+  el.innerHTML='<svg viewBox="0 0 600 400" style="width:100%;height:auto">'+lines+'<circle cx="'+cx+'" cy="'+cy+'" r="38" fill="url(#rgmap)"/><g transform="translate('+(cx-11)+','+(cy-11)+') scale(0.92)" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 17h.01M11 17h3M12 13V9a4 4 0 0 1 4-4M12 13V7"/></g><text x="'+cx+'" y="'+(cy+95)+'" font-size="12" fill="var(--text)" text-anchor="middle" font-weight="700">'+T('الراوتر','Router')+' · '+on.length+' '+T('أجهزة','devices')+'</text>'+dev+'<defs><radialGradient id="rgmap"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent-2)"/></radialGradient></defs></svg>';
 }
 
 /* ===== family profiles ===== */
@@ -840,9 +857,10 @@ const FAMILY=[
 ];
 function renderFamily(){
   const el=document.getElementById('familyBody');if(!el)return;
-  el.innerHTML=FAMILY.map((f,i)=>'<div class="card"><div style="display:flex;align-items:center;gap:12px"><div class="avatar" style="font-size:22px">'+f.av+'</div><div style="flex:1"><b>'+f.name[LANG]+'</b><div style="font-size:12px;color:var(--muted)">'+f.devs+' '+T('أجهزة','devices')+'</div></div>'+(f.on?'<span class="pill g"><span class="dot"></span>'+T('متصل','Online')+'</span>':'<span class="pill b"><span class="dot"></span>'+T('موقوف','Paused')+'</span>')+'</div>'
+  if(!DEMO){el.innerHTML='<div class="card" style="grid-column:1/-1">'+emptyState()+'</div>';return;}
+  el.innerHTML=FAMILY.map((f,i)=>'<div class="card"><div style="display:flex;align-items:center;gap:12px"><div class="avatar">'+(f.name[LANG].trim()[0]||'?')+'</div><div style="flex:1"><b>'+f.name[LANG]+'</b><div style="font-size:12px;color:var(--muted)">'+f.devs+' '+T('أجهزة','devices')+'</div></div>'+(f.on?'<span class="pill g"><span class="dot"></span>'+T('متصل','Online')+'</span>':'<span class="pill b"><span class="dot"></span>'+T('موقوف','Paused')+'</span>')+'</div>'
    +'<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px"><span>'+T('وقت اليوم','Today')+'</span><span>'+f.used+T('س','h')+(f.limit?' / '+f.limit+T('س','h'):'')+'</span></div><div class="bar"><i style="width:'+(f.limit?Math.min(100,f.used/f.limit*100):40)+'%"></i></div></div>'
-   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;min-height:24px">'+(f.safe?'<span class="pill i">🔍 '+T('بحث آمن','Safe Search')+'</span>':'')+f.cats.map(c=>'<span class="pill w">🚫 '+c[LANG]+'</span>').join('')+'</div>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;min-height:24px">'+(f.safe?'<span class="pill i">'+T('بحث آمن','Safe Search')+'</span>':'')+f.cats.map(c=>'<span class="pill w">'+c[LANG]+'</span>').join('')+'</div>'
    +'<div style="display:flex;gap:8px"><button class="btn sm '+(f.on?'danger':'grad')+'" style="flex:1" onclick="FAMILY['+i+'].on=!FAMILY['+i+'].on;persist();renderFamily()">'+(f.on?T('إيقاف النت','Pause'):T('تشغيل','Resume'))+'</button><button class="btn sm ghost" onclick="openProfile('+i+')">'+T('إعدادات','Settings')+'</button></div></div>').join('')
    +'<div class="card" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;cursor:pointer;border-style:dashed;min-height:180px" onclick="openAddMember()"><div class="avatar" style="background:var(--surface-2);color:var(--muted);font-size:22px">+</div><b style="color:var(--muted)">'+T('أضف فردًا','Add member')+'</b></div>';
 }
@@ -851,7 +869,7 @@ function renderFamily(){
 const THREATS={attacks:47,week:312,suspicious:1,ads:8940};
 function renderThreats(){
   const s=document.getElementById('threatStats');
-  if(s)s.innerHTML=[['🛡️',THREATS.attacks,['هجمات صُدّت اليوم','Blocked today']],['⚠️',THREATS.week,['تهديدات الأسبوع','This week']],['🔍',THREATS.suspicious,['أجهزة مشبوهة','Suspicious']],['🚫',THREATS.ads.toLocaleString(),['إعلانات محجوبة','Ads blocked']]].map(t=>'<div class="card stat"><div class="top"><div class="ico" style="background:var(--surface-2)">'+t[0]+'</div></div><div class="val" style="margin-top:12px">'+t[1]+'</div><div class="lbl">'+t[2][LANG]+'</div></div>').join('');
+  if(s)s.innerHTML=[['shield',THREATS.attacks,['هجمات صُدّت اليوم','Blocked today']],['alert',THREATS.week,['تهديدات الأسبوع','This week']],['search',THREATS.suspicious,['أجهزة مشبوهة','Suspicious']],['ad',THREATS.ads.toLocaleString(),['إعلانات محجوبة','Ads blocked']]].map(t=>'<div class="card stat"><div class="top"><div class="ico" style="background:var(--surface-2);color:var(--accent)">'+svg(t[0])+'</div></div><div class="val" style="margin-top:12px">'+(DEMO?t[1]:'—')+'</div><div class="lbl">'+t[2][LANG]+'</div></div>').join('');
   const tg=document.getElementById('threatToggles');
   if(tg)tg.innerHTML=[[['كشف ومنع التسلل (IDS/IPS)','Intrusion detection (IDS/IPS)'],['يرصد ويصدّ الهجمات تلقائيًا','Detects & blocks attacks'],1],[['حجب المواقع الخبيثة والتصيّد','Malware & phishing block'],['يمنع الاتصال بالمواقع الضارة','Blocks malicious domains'],1],[['حجب حسب الدولة','Region blocking'],['امنع دخول/خروج لدول معينة','Block traffic by country'],0],[['حماية عائلية (محتوى الكبار)','Family Protect'],['يحجب المحتوى غير اللائق','Blocks explicit content'],1]].map(r=>'<div class="row"><div class="l"><b>'+r[0][LANG]+'</b><span>'+r[1][LANG]+'</span></div><div class="toggle '+(r[2]?'on':'')+'" onclick="this.classList.toggle(\'on\')"></div></div>').join('');
 }
@@ -860,7 +878,7 @@ function renderThreats(){
 function renderVpn(){
   const el=document.getElementById('vpnBox');if(!el)return;
   el.innerHTML='<div class="card"><div class="row"><div class="l"><b>'+T('فعّل سيرفر VPN','Enable VPN server')+'</b><span>'+T('اتصل بشبكة بيتك بأمان من أي مكان','Reach your home network securely from anywhere')+'</span></div><div class="toggle on" onclick="this.classList.toggle(\'on\')"></div></div>'
-   +'<div class="row"><div class="l"><b>'+T('موقع السيرفر','Server location')+'</b><span>🏠 '+T('بيتك — القاهرة','Home — Cairo')+'</span></div><span class="pill g"><span class="dot"></span>'+T('نشط','Active')+'</span></div>'
+   +'<div class="row"><div class="l"><b>'+T('موقع السيرفر','Server location')+'</b><span>'+T('بيتك — القاهرة','Home — Cairo')+'</span></div><span class="pill g"><span class="dot"></span>'+T('نشط','Active')+'</span></div>'
    +'<div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm grad" onclick="toast(\''+T('تحميل إعداد VPN (تجريبي)','Download VPN config (demo)')+'\')">'+T('حمّل إعداد الجهاز','Download config')+'</button><button class="btn sm ghost" onclick="toast(\''+T('عرض QR (تجريبي)','Show QR (demo)')+'\')">'+T('كود QR','QR code')+'</button></div></div>';
 }
 

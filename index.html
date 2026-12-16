@@ -201,6 +201,7 @@
     .mobnav .nav svg{font-size:20px}
   }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 </head>
 <body>
 
@@ -352,8 +353,8 @@
         </div>
         <div class="card"><div class="ct"><i data-ic="users"></i><span data-i18n="guest_net">شبكة الضيوف</span></div>
           <div class="row" style="margin-top:8px"><div class="l"><b data-i18n="enable_guest">تفعيل شبكة ضيوف</b><span data-i18n="enable_guest_d">معزولة عن شبكتك</span></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
-          <div class="field" style="margin-top:14px"><label data-i18n="guest_pass">كلمة مرور مؤقتة</label><div class="inp"><i data-ic="lock"></i><input value="guest-7741"></div></div>
-          <div style="text-align:center;padding:16px;background:var(--surface-2);border-radius:14px"><div class="qr"></div><p style="font-size:12.5px;color:var(--muted);margin-top:10px" data-i18n="qr_hint">صوّر الكود للاتصال من غير باسورد</p></div>
+          <div class="field" style="margin-top:14px"><label data-i18n="guest_pass">كلمة مرور مؤقتة</label><div class="inp"><i data-ic="lock"></i><input id="guestPass" value="guest-7741" oninput="renderQR()"></div></div>
+          <div style="text-align:center;padding:16px;background:var(--surface-2);border-radius:14px"><div id="qrWifi" style="width:160px;height:160px;margin:auto;background:#fff;border-radius:12px;padding:8px;display:inline-grid;place-items:center"></div><p style="font-size:12.5px;color:var(--muted);margin-top:10px" data-i18n="qr_hint">صوّر الكود للاتصال من غير باسورد</p></div>
         </div>
       </div>
     </section>
@@ -412,7 +413,7 @@
         </div>
         <div class="card"><div class="ct"><i data-ic="devices"></i><span data-i18n="rem_pair">اربط موبايلك</span></div>
           <p style="font-size:13px;color:var(--muted);margin:8px 0 12px" data-i18n="rem_pair_d">صوّر الكود من تطبيق Routerly على موبايلك علشان تتحكم من أي مكان</p>
-          <div style="text-align:center;padding:14px;background:var(--surface-2);border-radius:14px"><div class="qr"></div></div>
+          <div style="text-align:center;padding:14px;background:var(--surface-2);border-radius:14px"><div id="qrRemote" style="width:160px;height:160px;margin:auto;background:#fff;border-radius:12px;padding:8px;display:inline-grid;place-items:center"></div></div>
         </div>
       </div>
       <div class="sec"><i data-ic="list"></i><span data-i18n="rem_sessions">الجلسات النشطة</span></div>
@@ -749,7 +750,17 @@ function render(){
   const ll=document.getElementById("logList");if(ll)ll.innerHTML=DEMO?LOGS.map(l=>'<div style="display:flex;gap:13px;align-items:center;padding:15px 18px;border-bottom:1px solid var(--border)"><div class="devicon">'+svg(l[0])+'</div><div style="flex:1"><div style="font-size:14px;font-weight:600">'+l[1][LANG]+'</div><div style="font-size:12px;color:var(--muted)">'+l[2][LANG]+'</div></div><span class="pill '+l[3]+'"><span class="dot"></span></span></div>').join(""):emptyState();
   const ws=document.getElementById('wifiSsid');if(ws&&document.activeElement!==ws){ws.value=WIFI.ssid;}
   const wp=document.getElementById('wifiPass');if(wp&&document.activeElement!==wp){wp.value=WIFI.pass;}
-  renderMap();renderFamily();renderThreats();renderVpn();remMsg();greet();hydicons();
+  renderMap();renderFamily();renderThreats();renderVpn();remMsg();greet();hydicons();renderQR();
+}
+function qrInto(el,text){
+  if(!el)return;el.innerHTML='';
+  if(typeof QRCode!=='undefined'){new QRCode(el,{text,width:150,height:150,colorDark:'#0f1626',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});}
+  else{el.innerHTML='<div style="font-family:monospace;font-size:10px;color:#0f1626;word-break:break-all;padding:8px;text-align:center">'+text+'</div>';}
+}
+function renderQR(){
+  const gp=(document.getElementById('guestPass')||{}).value||'guest';
+  qrInto(document.getElementById('qrWifi'),'WIFI:T:WPA;S:'+(WIFI.ssid||'Routerly')+'-Guest;P:'+gp+';;');
+  qrInto(document.getElementById('qrRemote'),'https://abdelrahmanfikry.github.io/routerly/');
 }
 function toggleDev(i){DEVICES[i].on=!DEVICES[i].on;persist();render();toast(DEVICES[i].on?T('اترفع الحجب','Unblocked'):T('اتحجب الجهاز','Device blocked'))}
 function addSite(){const v=newSite.value.trim();if(v){SITES.push([v]);newSite.value="";persist();render();toast(T('اتحجب الموقع','Site blocked'))}}

@@ -823,21 +823,25 @@ let toastT;function toast(m){const t=document.getElementById("toast");t.innerHTM
 
 /* ===== router adapters + browser mode ===== */
 const ADAPTERS={
- 'zyxel-vmg':{name:["ZyXEL VMG3625-T50B (WE)","ZyXEL VMG3625-T50B (WE)"],caps:{wifi:1,devices:1,block:1,parental:1,dns:1,qos:1,reboot:1,adminpass:1,remote:0}},
+ 'zyxel-vmg':{name:["ZyXEL VMG (راوتر WE/ZyXEL)","ZyXEL VMG (WE/ZyXEL)"],caps:{wifi:1,devices:1,block:1,parental:1,dns:1,qos:1,reboot:1,adminpass:1,remote:0}},
  'mikrotik':{name:["MikroTik","MikroTik"],caps:{wifi:1,devices:1,block:1,parental:1,dns:1,qos:1,reboot:1,adminpass:1,remote:1}},
- 'generic':{name:["راوتر عام","Generic router"],caps:{wifi:0,devices:0,block:0,parental:0,dns:0,qos:0,reboot:0,adminpass:0,remote:0}}
+ 'openwrt':{name:["OpenWrt","OpenWrt"],caps:{wifi:1,devices:1,block:1,parental:1,dns:1,qos:1,reboot:1,adminpass:1,remote:1}},
+ 'isp':{name:["راوتر مزوّد (Huawei/ZTE/TP-Link)","ISP router (Huawei/ZTE/TP-Link)"],caps:{wifi:1,devices:1,block:1,parental:0,dns:1,qos:0,reboot:1,adminpass:1,remote:0}},
+ 'generic':{name:["راوتر آخر","Other router"],caps:{wifi:0,devices:0,block:0,parental:0,dns:0,qos:0,reboot:0,adminpass:0,remote:0}}
 };
 const CAPL={wifi:["الواي فاي","Wi-Fi"],devices:["عرض الأجهزة","Devices"],block:["حجب جهاز","Block device"],parental:["رقابة أبوية","Parental"],dns:["تغيير DNS","DNS"],qos:["أولويات السرعة","QoS"],reboot:["ريستارت","Reboot"],adminpass:["تغيير الباسورد","Change password"],remote:["وصول عن بُعد","Remote"]};
 function detectRouter(){
-  const ip=(document.getElementById('routerIp').value.trim()||'192.168.1.1');
+  const ipRaw=(document.getElementById('routerIp').value.trim()||'192.168.1.1');
   const r=document.getElementById('detectResult');
-  r.innerHTML='<span style="color:var(--muted)">⏳ '+T('بيفحص الراوتر على '+ip+'…','Probing '+ip+'…')+'</span>';
-  setTimeout(()=>{
-    const a=ADAPTERS['zyxel-vmg']; // كشف تجريبي — بيطلع موديلك الحقيقي
-    const rows=Object.keys(CAPL).map(k=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surface-2);border-radius:9px"><span style="font-size:13.5px">'+CAPL[k][LANG]+'</span>'+(a.caps[k]?'<span class="pill g">'+T('مدعوم','Yes')+'</span>':'<span class="pill w">'+T('عبر المتصفح','Browser')+'</span>')+'</div>').join('');
-    r.innerHTML='<div class="card" style="border-color:var(--good)"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="devicon">📡</div><div><b>'+a.name[LANG]+'</b><div style="font-size:12px;color:var(--muted)">'+T('اتكتشف تلقائيًا — تحكم ذكي + وضع متصفح','Auto-detected — smart control + browser mode')+'</div></div></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'+rows+'</div></div>';
-    openRouter();
-  },1300);
+  const isBridge=/localhost|127\.0\.0\.1/.test(ipRaw);
+  r.innerHTML='<div class="note" style="margin-bottom:12px"><span style="color:var(--info);display:inline-flex">'+svg('info')+'</span><span>'+(isBridge?T('لو الجسر المحلي شغّال، اضغط «افتح الصفحة» وهتظهر صفحة راوترك الحقيقية وتقدر تتحكم فيها.','If the local bridge is running, click Open page to load and control your real router.'):T('الموقع المستضاف مش بيقدر يقرا موديل راوترك بسبب حماية المتصفح، فمفيش اكتشاف تلقائي حقيقي هنا. اختار نوع راوترك عشان تشوف الدعم، وللتحكم الفعلي شغّل الجسر المحلي.','A hosted page cannot read your router model (browser security), so there is no real auto-detect here. Pick your router type to see support, and run the local bridge for real control.'))+'</span></div>'
+    +'<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">'+T('اختار نوع راوترك:','Choose your router type:')+'</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">'+Object.keys(ADAPTERS).map(k=>'<button class="btn sm ghost" onclick="showCaps(\''+k+'\')">'+ADAPTERS[k].name[LANG]+'</button>').join('')+'</div><div id="capMatrix"></div>';
+  hydicons(r);
+}
+function showCaps(k){
+  const a=ADAPTERS[k];const rows=Object.keys(CAPL).map(key=>'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--surface-2);border-radius:9px"><span style="font-size:13.5px">'+CAPL[key][LANG]+'</span>'+(a.caps[key]?'<span class="pill g">'+T('مدعوم','Yes')+'</span>':'<span class="pill w">'+T('عبر المتصفح','Browser')+'</span>')+'</div>').join('');
+  const cm=document.getElementById('capMatrix');if(cm)cm.innerHTML='<div class="card"><div style="font-size:13px;color:var(--muted);margin-bottom:10px">'+T('الدعم على ','Support on ')+'<b style="color:var(--text)">'+a.name[LANG]+'</b> '+T('(عبر الجسر)','(via the bridge)')+'</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">'+rows+'</div></div>';
 }
 function openRouter(){
   let v=(document.getElementById('routerIp').value.trim()||'192.168.1.1');

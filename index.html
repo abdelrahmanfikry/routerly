@@ -255,6 +255,10 @@
         <div class="err" id="rg_err"></div>
         <div class="mut-link"><span data-i18n="have_acc">عندك حساب؟</span> <a onclick="authTab('login')" data-i18n="login_now">سجّل دخول</a></div>
       </div>
+      <div style="text-align:center;margin-top:20px;border-top:1px solid var(--border);padding-top:18px">
+        <button class="btn ghost block" onclick="guestEnter()" data-i18n="skip_login">ادخل بدون تسجيل — جرّب على طول</button>
+        <div style="font-size:12px;color:var(--muted);margin-top:8px" data-i18n="skip_hint">الحساب اختياري. التحكم في راوترك الحقيقي خطوة منفصلة جوّه.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -560,6 +564,7 @@ tab_login:["تسجيل الدخول","Sign in"],tab_reg:["حساب جديد","Re
 welcome:["أهلًا من تاني","Welcome back"],welcome_s:["ادخل على حسابك علشان تدير راوترك","Sign in to manage your router"],
 email:["البريد الإلكتروني","Email"],password:["كلمة المرور","Password"],login_do:["دخول","Sign in"],name:["الاسم","Name"],
 no_acc:["معندكش حساب؟","No account?"],create_now:["اعمل واحد دلوقتي","Create one"],have_acc:["عندك حساب؟","Have an account?"],login_now:["سجّل دخول","Sign in"],
+skip_login:["ادخل بدون تسجيل — جرّب على طول","Enter without an account — try now"],skip_hint:["الحساب اختياري. التحكم في راوترك الحقيقي خطوة منفصلة جوّه.","An account is optional. Real router control is a separate step inside."],
 create_h:["اعمل حسابك","Create your account"],create_s:["دقيقة واحدة وتبدأ تتحكم","One minute to get started"],create_do:["إنشاء الحساب","Create account"],
 g_overview:["الرئيسية","Overview"],g_network:["الشبكة","Network"],g_protect:["الحماية","Protection"],g_more:["المزيد","More"],
 nav_home:["لوحة التحكم","Dashboard"],nav_devices:["الأجهزة","Devices"],nav_traffic:["الاستهلاك","Traffic"],nav_wifi:["الواي فاي","Wi-Fi"],
@@ -645,6 +650,7 @@ function register(){
   users[email]={name,pass};store.set('users',users);store.set('session',{name,email});
   enterApp({name,email});toast(T("تم إنشاء حسابك 🎉","Account created 🎉"));
 }
+function guestEnter(){const u={name:T('ضيف','Guest'),email:'guest@routerly'};store.set('session',u);enterApp(u)}
 function login(){
   const email=li_email.value.trim(),pass=li_pass.value;
   const e=document.getElementById("li_err");e.textContent="";

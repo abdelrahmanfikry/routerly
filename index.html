@@ -849,11 +849,15 @@ function openRouter(){
   const isBridge=/localhost|127\.0\.0\.1/.test(v);
   const w=document.getElementById('frameWrap');
   document.getElementById('frameUrl').textContent=v;
-  document.getElementById('routerFrame').src=v;
+  const frame=document.getElementById('routerFrame');
   const hint=document.getElementById('frameHint');
-  if(hint){
-    hint.style.display=isBridge?'none':'block';
-    if(!isBridge)hint.textContent=T('لو الصفحة فضلت فاضية أو ظهر خطأ: يا إمّا إنت مش متصل بشبكة الراوتر دلوقتي (لازم تكون على واي فاي البيت)، يا إمّا راوترك بيمنع العرض الداخلي لأسباب أمان. في الحالتين اضغط «افتح في تبويب جديد» للتحكم الكامل، أو شغّل الجسر المحلي.','If the page stays blank or errors: either you are not connected to the router network right now (you must be on its Wi-Fi), or your router blocks embedding for security. Either way, use "Open in new tab" for full control, or run the local bridge.');
+  if(isBridge){
+    frame.style.display='block';frame.src=v;
+    if(hint)hint.style.display='none';
+  }else{
+    frame.style.display='none';frame.src='about:blank';
+    if(hint){hint.style.display='block';hint.textContent=T('المتصفح مش بيسمح بعرض صفحة راوترك جوه الموقع لأسباب أمان، فبتتفتح في تبويب لوحدها دلوقتي. لو ماتفتحتش (مانع النوافذ)، اضغط «افتح في تبويب جديد». وعشان تتعرض جوه Routerly نفسه، شغّل الجسر المحلي.','Browsers block embedding your router page for security, so it opens in its own tab. If it did not (popup blocker), click "Open in new tab". To embed it inside Routerly, run the local bridge.');}
+    window.open(v,'_blank');
   }
   w.style.display='block';hydicons(w);
 }

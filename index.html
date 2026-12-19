@@ -493,9 +493,10 @@
             <div style="font-size:13px;color:var(--muted);margin-top:3px" data-i18n="dl_sub">برنامج واحد تضغط عليه، بيتحكم في أي راوتر (حتى القديم) من غير إعداد. المتصفح وحده مش بيقدر بسبب حماية المتصفح.</div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-            <a class="btn grad sm" style="text-decoration:none;color:#fff" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-win.exe"><i data-ic="download"></i> Windows (.exe)</a>
+            <button class="btn grad sm" onclick="downloadWin()"><i data-ic="download"></i> Windows (.exe)</button>
             <a class="btn ghost sm" style="text-decoration:none" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-macos">macOS</a>
             <a class="btn ghost sm" style="text-decoration:none" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-linux">Linux</a>
+            <span id="dlProgress" style="font-size:12.5px;color:var(--muted)"></span>
           </div>
         </div>
       </div>

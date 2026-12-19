@@ -492,8 +492,8 @@
             <div style="font-weight:800;font-size:16px" data-i18n="dl_h">للتحكم الكامل الحقيقي — حمّل تطبيق Routerly</div>
             <div style="font-size:13px;color:var(--muted);margin-top:3px" data-i18n="dl_sub">برنامج واحد تضغط عليه، بيتحكم في أي راوتر (حتى القديم) من غير إعداد. المتصفح وحده مش بيقدر بسبب حماية المتصفح.</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <a class="btn grad sm" style="text-decoration:none;color:#fff" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-win.exe"><i data-ic="download"></i> Windows</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <a class="btn grad sm" style="text-decoration:none;color:#fff" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-win.exe"><i data-ic="download"></i> Windows (.exe)</a>
             <a class="btn ghost sm" style="text-decoration:none" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-macos">macOS</a>
             <a class="btn ghost sm" style="text-decoration:none" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-linux">Linux</a>
           </div>
@@ -832,6 +832,32 @@ function doSearch(v){const h=document.getElementById("hits");v=v.trim().toLowerC
   const hits=SIDX.filter(s=>s.q.some(k=>k.toLowerCase().includes(v)||v.includes(k.toLowerCase())));
   h.innerHTML=hits.length?hits.map(x=>`<button onmousedown="go2('${x.p}');document.getElementById('hits').classList.remove('show')">${svg(x.ic)} ${x.t[LANG]}</button>`).join(""):`<div style="padding:12px;color:var(--muted);font-size:13px">${T("مفيش نتيجة","No results")}</div>`;
   h.classList.add("show")}
+
+/* download the app (chunked + gunzip in browser) */
+async function downloadWin(){
+  const N=5, base='win.gz.', prog=document.getElementById('dlProgress');
+  const set=t=>{if(prog)prog.textContent=t;};
+  try{
+    set(T('بيحمّل… 0%','Downloading… 0%'));
+    const parts=[];
+    for(let i=0;i<N;i++){
+      const r=await fetch(base+String(i).padStart(3,'0'));
+      if(!r.ok) throw new Error('part '+i);
+      parts.push(new Uint8Array(await r.arrayBuffer()));
+      set(T('بيحمّل… ','Downloading… ')+Math.round((i+1)/N*100)+'%');
+    }
+    let total=parts.reduce((a,p)=>a+p.length,0),gz=new Uint8Array(total),off=0;
+    for(const p of parts){gz.set(p,off);off+=p.length;}
+    set(T('بيفك الضغط…','Unpacking…'));
+    const stream=new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const buf=await new Response(stream).arrayBuffer();
+    const url=URL.createObjectURL(new Blob([buf],{type:'application/octet-stream'}));
+    const a=document.createElement('a');a.href=url;a.download='routerly-win.exe';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+    set(T('تم التحميل ✓ — اضغط على الملف مرتين','Downloaded ✓ — double-click it'));
+    toast(T('تم تحميل التطبيق ✓','App downloaded ✓'));
+  }catch(e){ set(T('فشل — تأكد إنك على لينك الموقع المنشور وجرّب تاني','Failed — use the published site link and retry')); }
+}
 
 /* toast */
 let toastT;function toast(m){const t=document.getElementById("toast");t.innerHTML="✓ "+m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}

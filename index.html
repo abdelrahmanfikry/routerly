@@ -485,6 +485,20 @@
     <!-- BROWSER MODE -->
     <section class="page" id="browser">
       <div class="ph"><div><h1 data-i18n="br_h">وضع المتصفح — تحكم بأي راوتر</h1><div class="sub" data-i18n="br_sub">يفتح صفحة راوترك جوه Routerly، فتتحكم فيه حتى لو مبيدعمش API</div></div></div>
+      <div class="card" style="border:2px solid var(--accent);background:linear-gradient(135deg,var(--accent-soft),transparent);margin-bottom:16px">
+        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <div style="width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:grid;place-items:center;font-size:26px;flex-shrink:0"><i data-ic="download"></i></div>
+          <div style="flex:1;min-width:220px">
+            <div style="font-weight:800;font-size:16px" data-i18n="dl_h">للتحكم الكامل الحقيقي — حمّل تطبيق Routerly</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:3px" data-i18n="dl_sub">برنامج واحد تضغط عليه، بيتحكم في أي راوتر (حتى القديم) من غير إعداد. المتصفح وحده مش بيقدر بسبب حماية المتصفح.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn grad sm" style="text-decoration:none;color:#fff" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-win.exe"><i data-ic="download"></i> Windows</a>
+            <a class="btn ghost sm" style="text-decoration:none" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-macos">macOS</a>
+            <a class="btn ghost sm" style="text-decoration:none" href="https://github.com/abdelrahmanfikry/routerly/releases/latest/download/routerly-linux">Linux</a>
+          </div>
+        </div>
+      </div>
       <div class="card"><div class="ct"><i data-ic="search"></i><span data-i18n="br_detect">اكتشاف الراوتر تلقائيًا</span></div>
         <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
           <div class="inp" style="flex:1;min-width:200px"><i data-ic="globe"></i><input id="routerIp" value="192.168.1.1" style="width:100%;padding:12px 14px 12px 40px;border-radius:11px;border:1.5px solid var(--border);background:var(--surface);color:var(--text)"></div>
@@ -626,6 +640,7 @@ nav_browser:["وضع المتصفح","Browser mode"],nav_map:["خريطة الش
 map_h:["خريطة الشبكة","Network map"],map_sub:["كل أجهزتك متصلة بالراوتر — لحظيًا","All your devices around the router — live"],
 fam_h:["بروفايلات العائلة","Family profiles"],fam_sub:["اجمع أجهزة كل شخص، وتحكم في وقته ومحتواه","Group each person's devices, control time & content"],
 threat_filter:["فلترة التهديدات المتقدمة","Advanced threat filtering"],vpn_h:["VPN شخصي","Personal VPN"],
+dl_h:["للتحكم الكامل الحقيقي — حمّل تطبيق Routerly","For real full control — download the Routerly app"],dl_sub:["برنامج واحد تضغط عليه، بيتحكم في أي راوتر (حتى القديم) من غير إعداد. المتصفح وحده مش بيقدر بسبب حماية المتصفح.","One click-to-run program that controls any router (even old ones) with no setup. A browser alone can't, due to browser security."],
 br_h:["وضع المتصفح — تحكم بأي راوتر","Browser mode — control any router"],br_sub:["يفتح صفحة راوترك جوه Routerly، فتتحكم فيه حتى لو مبيدعمش API","Opens your router's page inside Routerly — control it even without an API"],
 br_detect:["اكتشاف الراوتر تلقائيًا","Auto-detect router"],br_detect_btn:["اكتشف","Detect"],br_open:["افتح الصفحة","Open page"],br_newtab:["تبويب جديد","New tab"],br_bridge:["الجسر المحلي","Local bridge"],
 br_note:["لأسباب أمان المتصفح، فتح صفحة الراوتر جوه الموقع بيشتغل أحسن لما تسطّب Routerly كتطبيق على جهازك أو تشغّله محليًا. لو ظهرت فاضية، استخدم «تبويب جديد».","For browser-security reasons, embedding the router page works best when Routerly is installed as an app or run locally. If it appears blank, use 'New tab'."],

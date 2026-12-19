@@ -856,8 +856,11 @@ function openRouter(){
     if(hint)hint.style.display='none';
   }else{
     frame.style.display='none';frame.src='about:blank';
-    if(hint){hint.style.display='block';hint.textContent=T('المتصفح مش بيسمح بعرض صفحة راوترك جوه الموقع لأسباب أمان، فبتتفتح في تبويب لوحدها دلوقتي. لو ماتفتحتش (مانع النوافذ)، اضغط «افتح في تبويب جديد». وعشان تتعرض جوه Routerly نفسه، شغّل الجسر المحلي.','Browsers block embedding your router page for security, so it opens in its own tab. If it did not (popup blocker), click "Open in new tab". To embed it inside Routerly, run the local bridge.');}
-    window.open(v,'_blank');
+    if(hint){hint.style.display='block';
+      hint.innerHTML=T('المتصفح بيمنع عرض صفحة راوترك جوه الموقع لأسباب أمان، فبتتفتح في تبويب لوحدها. اضغط الزرار ده:','Browsers block embedding your router page for security, so it opens in its own tab. Click this button:')
+        +'<div style="margin-top:10px"><a class="btn grad sm" style="text-decoration:none;color:#fff" href="'+v+'" target="_blank" rel="noopener"><span style="display:inline-flex">'+svg('remote')+'</span> '+T('افتح راوترك','Open your router')+' ('+v.replace(/^https?:\/\//,'')+')</a></div>'
+        +'<div style="margin-top:8px;font-size:12px">'+T('هيظهر تحذير أمان مرة واحدة: Advanced ← Proceed. وعشان العرض جوه Routerly، شغّل الجسر المحلي.','A one-time security warning will show: Advanced → Proceed. To embed it inside Routerly, run the local bridge.')+'</div>';
+      hydicons(hint);}
   }
   w.style.display='block';hydicons(w);
 }

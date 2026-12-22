@@ -1,0 +1,17 @@
+{
+  "name": "routerly",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Routerly — جسر محلي لصفحة التحكم في الراوتر",
+  "bin": "bridge.js",
+  "scripts": {
+    "start": "node bridge.js",
+    "test": "node --test test/bridge.test.js"
+  },
+  "engines": { "node": ">=18" },
+  "pkg": {
+    "assets": ["index.html"],
+    "targets": ["node18-win-x64", "node18-macos-x64", "node18-linux-x64"],
+    "outputPath": "dist"
+  }
+}

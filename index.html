@@ -423,8 +423,14 @@ function dnsReco(res) {
 }
 function recoPanel(res) {
   const rc = dnsReco(res); if (!rc) return ''; const slow = rc.fast.ms > 120;
+  const cur = res.rows.find((x) => x.id === plan.dns && x.ms !== null), rt = res.router && res.router.ms !== null ? res.router : null;
+  const better = (ms) => { const d = ms - rc.fast.ms; return d > 12 ? h` — <b>${rc.fast.n} ${T('أسرع بـ', 'is faster by')} ${num(d, 0)} ms</b>` : d < -12 ? h` — ${T('ده أسرع، سيبه زي ما هو', 'this is faster, keep it')}` : T(' — الفرق بسيط', ' — barely different'); };
+  const curLine = cur ? h`<p class="mut sm">${T('اللي مختاره في Routerly دلوقتي:', 'Currently picked in Routerly:')} <b>${cur.n}</b> (<span class="mono">${num(cur.ms, 0)} ms</span>)${better(cur.ms)}.</p>`
+    : rt ? h`<p class="mut sm">${T('الـDNS اللي شغّال على راوترك دلوقتي:', 'Your router’s current DNS:')} <span class="mono">${rt.ip}</span> (<span class="mono">${num(rt.ms, 0)} ms</span>)${better(rt.ms)}.</p>`
+    : h`<p class="mut sm">${T('الـDNS اللي شغّال عندك دلوقتي بيتحدّد في الراوتر، والمتصفح مش بيقدر يقراه. شوفه في صفحة الراوتر » DNS. لو مش Cloudflare أو أسرع، حوّله.', 'Your current DNS is set in the router and a browser cannot read it. Check it on the router’s DNS page; if it is not this fast one, switch it.')}</p>`;
   return h`<section class="panel reco"><div class="reco-h"><span class="tag ok">${T('التوصية', 'Recommendation')}</span><h2>${T('استخدم', 'Use')} ${rc.fast.n}</h2></div>
   <p>${T('هو الأسرع عندك', 'It is the fastest for you')} (<b class="mono">${num(rc.fast.ms, 1)} ms</b>)${rc.fast.lost ? '' : T('، وكل الطلبات ردّت', ', and every lookup answered')}. ${slow ? T('كل الأرقام عالية شوية، يمكن النت عندك بطيء دلوقتي.', 'All numbers are a bit high — your line may be slow right now.') : ''}</p>
+  ${curLine}
   ${rc.protPick && h`<p class="mut sm">${T('لو عاوز حماية:', 'Want protection?')} <b>${rc.protPick.n}</b> (<span class="mono">${num(rc.protPick.ms, 1)} ms</span>) ${rc.dd(rc.protPick.id)}.</p>`}
   <div class="acts" style="margin-top:12px"><button class="btn" data-act="dnsUse" data-v="${rc.fast.id}">${T('استخدم', 'Use')} ${rc.fast.n}</button>${rc.protPick && h`<button class="btn o" data-act="dnsUse" data-v="${rc.protPick.id}">${T('استخدم', 'Use')} ${rc.protPick.n}</button>`}</div>
   <p class="mut sm" style="margin-top:10px">${T('«استخدم» بيختار الخدمة وينزّلك على خطوات تحطها على الراوتر.', '“Use” selects the service and scrolls to the steps to set it on your router.')}</p></section>`;

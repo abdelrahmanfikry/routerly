@@ -557,8 +557,8 @@ async function checkAll() {
   if (demoStop() || S.busy.all) return;
   S.busy.all = true; S.checked = true; render();
   await Promise.all([checkInternet(), refresh(), (EXT || BRIDGE ? scan() : Promise.resolve())]);
-  await testDns(); // خفيف وبيفيد في الاستجابة
   S.busy.all = false; render();
+  testDns(); // بيكمّل لوحده وبيحدّث التقرير لما يخلص
 }
 const DNS_PROT2 = ['quad9', 'cfs', 'cff', 'adguard', 'adf'];
 /* تقرير صحة الشبكة: نتيجة واضحة + توصيات تحسّن السرعة والاستجابة */
@@ -571,13 +571,13 @@ function healthReport(v) {
   const add = (st, label, note) => find.push({ st, label, note });
   if (r) add(r.reachable ? 'ok' : 'bad', T('الراوتر', 'Router'), r.reachable ? T('بيرد', 'answering') : T('مابيردّش', 'not answering'));
   if (net) add(net.ok ? 'ok' : 'bad', T('النت', 'Internet'), net.ok ? T('شغّال', 'online') : T('واقع', 'down'));
-  if (outs > 0) add('warn', T('ثبات الخط', 'Line stability'), T('وقع ' + outs + ' مرة الأسبوع ده', 'went down ' + outs + ' times this week'));
+  if (outs > 0) add('warn', T('ثبات الخط', 'Line stability'), T('وقع ' + outs + ' مرة الأسبوع ده', 'went down ' + outs + (outs === 1 ? ' time' : ' times') + ' this week'));
   if (sp) { const lvl = sp.down >= 25 ? ['ok', T('ممتازة', 'excellent')] : sp.down >= 10 ? ['ok', T('كويسة', 'good')] : sp.down >= 5 ? ['warn', T('مقبولة', 'okay')] : ['bad', T('بطيئة', 'slow')];
     add(lvl[0], T('السرعة', 'Speed'), num(sp.down, 1) + T(' ميجابت، ', ' Mbps, ') + lvl[1]);
     if (sp.ping >= 120) add('warn', T('زمن الرد', 'Ping'), num(sp.ping, 0) + T(' ms — عالي', ' ms — high'));
   }
   if (dns && dns.length) { const fast = dns[0]; add('ok', 'DNS', T('الأسرع ', 'fastest ') + fast.n + ' (' + num(fast.ms, 0) + ' ms)'); }
-  if (strangers > 0) add('warn', T('الأجهزة', 'Devices'), strangers + T(' جهاز مش معرّف', ' unnamed device(s)'));
+  if (strangers > 0) add('warn', T('الأجهزة', 'Devices'), strangers + T(' جهاز مش معرّف', strangers === 1 ? ' unnamed device' : ' unnamed devices'));
   // توصيات التحسين
   if (dns && dns.length) { const fast = dns[0], rt = S.dns.router; if (rt && rt.ms !== null && fast.ms < rt.ms - 12) tip.push({ ar: 'حوّل الـDNS لـ' + fast.n + ': أسرع من راوترك بـ' + num(rt.ms - fast.ms, 0) + ' ms في فتح المواقع.', en: 'Switch DNS to ' + fast.n + ': ' + num(rt.ms - fast.ms, 0) + ' ms faster than your router at opening sites.', act: 'dnsUse', v: fast.id });
     else tip.push({ ar: 'جرّب ' + fast.n + ' للـDNS، طلع الأسرع في الفحص.', en: 'Try ' + fast.n + ' for DNS, it was fastest here.', act: 'dnsUse', v: fast.id }); }

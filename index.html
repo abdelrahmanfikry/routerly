@@ -159,6 +159,22 @@ dialog::backdrop{background:#0b140fcc;backdrop-filter:blur(2px)}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:680;gap:8px}
 summary::before{content:"+";font:800 18px/1 var(--mono);color:var(--go);width:14px}
 details[open]>summary::before{content:"−"}
+
+.reco{border:1.5px solid var(--go);background:linear-gradient(var(--go-soft),transparent 70%)}
+.reco-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.reco-h h2{margin:0}
+.reco .big{color:var(--go-deep)}
+.reco.warn{border-color:var(--led-warn);background:linear-gradient(var(--warn-soft),transparent 70%)}
+.reco.bad{border-color:var(--led-bad);background:linear-gradient(var(--bad-soft),transparent 70%)}
+.checks{list-style:none;padding:0;display:grid;gap:8px}
+.checks li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.checks b{font-weight:680}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--led-off);flex:none}
+.dot.ok{background:var(--led)}.dot.warn{background:var(--led-warn)}.dot.bad{background:var(--led-bad)}
+.tips{padding-inline-start:20px;display:grid;gap:7px}
+.tips li{line-height:1.6}
+.lnk{display:inline-flex;align-items:center;min-height:32px;padding:3px 12px;border-radius:8px;border:1px solid var(--go);background:var(--go-soft);color:var(--go-deep);font:inherit;font-weight:680;font-size:14px;text-decoration:none;cursor:pointer;margin-inline-start:4px}
+.lnk:hover{background:var(--go);color:var(--go-ink)}
 .qr{background:#fff;padding:12px;border-radius:12px;width:216px;max-width:100%}
 .qr svg{display:block;width:100%;height:auto}
 .tabs{display:none}
@@ -396,6 +412,23 @@ async function testDns() {
   if (best.ms !== null) log('info', 'اختبار DNS: الأسرع ' + best.n + ' (' + num(best.ms) + ' ms)', 'DNS test: fastest ' + best.n + ' (' + num(best.ms) + ' ms)');
   render();
 }
+const DNS_PROT = ['quad9', 'cfs', 'cff', 'adguard', 'adf'];
+/* بنرشّح الأسرع الثابت، ونوصّي بخدمة حماية لو الفرق مش كبير */
+function dnsReco(res) {
+  if (!res || !res.rows) return null; const done = res.rows.filter((x) => x.ms !== null); if (!done.length) return null;
+  const ok = (x) => x.lost <= 1, fast = done.find(ok) || done[0];
+  const prot = done.filter((x) => DNS_PROT.includes(x.id)), protPick = prot.find(ok) || prot[0] || null;
+  const dd = (id) => { const d = DNS.find((x) => x.id === id); return d ? T(d.d[0], d.d[1]) : ''; };
+  return { fast, protPick: protPick && protPick.id !== fast.id ? protPick : null, dd };
+}
+function recoPanel(res) {
+  const rc = dnsReco(res); if (!rc) return ''; const slow = rc.fast.ms > 120;
+  return h`<section class="panel reco"><div class="reco-h"><span class="tag ok">${T('التوصية', 'Recommendation')}</span><h2>${T('استخدم', 'Use')} ${rc.fast.n}</h2></div>
+  <p>${T('هو الأسرع عندك', 'It is the fastest for you')} (<b class="mono">${num(rc.fast.ms, 1)} ms</b>)${rc.fast.lost ? '' : T('، وكل الطلبات ردّت', ', and every lookup answered')}. ${slow ? T('كل الأرقام عالية شوية، يمكن النت عندك بطيء دلوقتي.', 'All numbers are a bit high — your line may be slow right now.') : ''}</p>
+  ${rc.protPick && h`<p class="mut sm">${T('لو عاوز حماية:', 'Want protection?')} <b>${rc.protPick.n}</b> (<span class="mono">${num(rc.protPick.ms, 1)} ms</span>) ${rc.dd(rc.protPick.id)}.</p>`}
+  <div class="acts" style="margin-top:12px"><button class="btn" data-act="dnsUse" data-v="${rc.fast.id}">${T('استخدم', 'Use')} ${rc.fast.n}</button>${rc.protPick && h`<button class="btn o" data-act="dnsUse" data-v="${rc.protPick.id}">${T('استخدم', 'Use')} ${rc.protPick.n}</button>`}</div>
+  <p class="mut sm" style="margin-top:10px">${T('«استخدم» بيختار الخدمة وينزّلك على خطوات تحطها على الراوتر.', '“Use” selects the service and scrolls to the steps to set it on your router.')}</p></section>`;
+}
 async function testFilter() {
   if (demoStop() || S.busy.filter) return;
   S.busy.filter = true; S.filter = null; render();
@@ -443,6 +476,20 @@ async function runSpeed() {
     S.speed.step = 'done';
   } catch (e) { S.speed = { step: c.signal.aborted ? 'stopped' : 'failed' }; }
   S.busy.speed = false; render();
+}
+function speedReco(sp) {
+  if (!sp) return ''; const d = sp.down, u = sp.up, pg = sp.ping, can = [];
+  if (d >= 25) can.push(T('بث 4K', '4K streaming')); else if (d >= 15) can.push(T('بث HD وكذا جهاز', 'HD on several devices')); else if (d >= 5) can.push(T('بث عادي وتصفّح', 'SD streaming and browsing')); else can.push(T('تصفّح ورسايل', 'browsing and messaging'));
+  if (pg < 70 && u >= 3) can.push(T('مكالمات فيديو', 'video calls'));
+  if (pg < 70) can.push(T('ألعاب أونلاين', 'online gaming'));
+  const tips = [];
+  if (pg >= 120) tips.push(T('زمن الرد عالي، فالمكالمات والألعاب ممكن تهنّج.', 'Ping is high, so calls and games may lag.'));
+  if (u < 3) tips.push(T('الرفع ضعيف، فإرسال الملفات والبث منك هيكون بطيء.', 'Upload is weak, so sending files or streaming out will be slow.'));
+  if (d < 10) tips.push(T('التنزيل بطيء. قيس بالكابل؛ لو نفس الرقم كلّم الشركة.', 'Download is slow. Test over cable; if it is the same, contact your provider.'));
+  const lvl = d >= 25 ? T('ممتازة', 'Excellent') : d >= 10 ? T('كويسة', 'Good') : d >= 5 ? T('مقبولة', 'Okay') : T('بطيئة', 'Slow');
+  return h`<section class="panel reco"><div class="reco-h"><span class="tag ok">${T('الخلاصة', 'Verdict')}</span><h2>${T('سرعتك', 'Your speed')} ${lvl}</h2></div>
+  <p><b class="mono">${num(d, 1)}</b> ${T('تنزيل', 'down')} · <b class="mono">${num(u, 1)}</b> ${T('رفع', 'up')} Mbps · <b class="mono">${num(pg, 0)}</b> ms. ${T('تكفّي لـ', 'Good for')} ${can.join('، ')}.</p>
+  ${tips.length ? h`<ul class="list" style="margin-top:8px">${tips.map((t) => h`<li>${t}</li>`)}</ul>` : ''}</section>`;
 }
 function speedLive() {
   const s = S.speed || {}, cell = (l, v, u) => h`<div><div class="mut sm">${l}</div><div class="big">${v == null ? '—' : num(v, u === 'ms' ? 0 : 1)} <small>${u}</small></div></div>`;
@@ -502,11 +549,46 @@ async function scan(auto) {
 }
 async function checkAll() {
   if (demoStop() || S.busy.all) return;
-  S.busy.all = true; render();
-  await Promise.all([checkInternet(), refresh()]);
-  if (BRIDGE && S.status) await scan();
+  S.busy.all = true; S.checked = true; render();
+  await Promise.all([checkInternet(), refresh(), (EXT || BRIDGE ? scan() : Promise.resolve())]);
+  await testDns(); // خفيف وبيفيد في الاستجابة
   S.busy.all = false; render();
 }
+const DNS_PROT2 = ['quad9', 'cfs', 'cff', 'adguard', 'adf'];
+/* تقرير صحة الشبكة: نتيجة واضحة + توصيات تحسّن السرعة والاستجابة */
+function healthReport(v) {
+  if (!S.checked && !(v.status || v.speeds.length || S.dns)) return '';
+  const r = v.status && v.status.router, net = v.internet, sp = v.speeds[0], dns = S.dns && S.dns.rows && S.dns.rows.filter((x) => x.ms !== null);
+  const outs = netAll().filter((x) => x.kind === 'line' && x.to > Date.now() - 7 * 864e5).length;
+  const strangers = v.scan ? v.scan.devices.filter((x) => !isOk(v, x)).length : 0;
+  const find = [], tip = [];
+  const add = (st, label, note) => find.push({ st, label, note });
+  if (r) add(r.reachable ? 'ok' : 'bad', T('الراوتر', 'Router'), r.reachable ? T('بيرد', 'answering') : T('مابيردّش', 'not answering'));
+  if (net) add(net.ok ? 'ok' : 'bad', T('النت', 'Internet'), net.ok ? T('شغّال', 'online') : T('واقع', 'down'));
+  if (outs > 0) add('warn', T('ثبات الخط', 'Line stability'), T('وقع ' + outs + ' مرة الأسبوع ده', 'went down ' + outs + ' times this week'));
+  if (sp) { const lvl = sp.down >= 25 ? ['ok', T('ممتازة', 'excellent')] : sp.down >= 10 ? ['ok', T('كويسة', 'good')] : sp.down >= 5 ? ['warn', T('مقبولة', 'okay')] : ['bad', T('بطيئة', 'slow')];
+    add(lvl[0], T('السرعة', 'Speed'), num(sp.down, 1) + T(' ميجابت، ', ' Mbps, ') + lvl[1]);
+    if (sp.ping >= 120) add('warn', T('زمن الرد', 'Ping'), num(sp.ping, 0) + T(' ms — عالي', ' ms — high'));
+  }
+  if (dns && dns.length) { const fast = dns[0]; add('ok', 'DNS', T('الأسرع ', 'fastest ') + fast.n + ' (' + num(fast.ms, 0) + ' ms)'); }
+  if (strangers > 0) add('warn', T('الأجهزة', 'Devices'), strangers + T(' جهاز مش معرّف', ' unnamed device(s)'));
+  // توصيات التحسين
+  if (dns && dns.length) { const fast = dns[0], rt = S.dns.router; if (rt && rt.ms !== null && fast.ms < rt.ms - 12) tip.push({ ar: 'حوّل الـDNS لـ' + fast.n + ': أسرع من راوترك بـ' + num(rt.ms - fast.ms, 0) + ' ms في فتح المواقع.', en: 'Switch DNS to ' + fast.n + ': ' + num(rt.ms - fast.ms, 0) + ' ms faster than your router at opening sites.', act: 'dnsUse', v: fast.id });
+    else tip.push({ ar: 'جرّب ' + fast.n + ' للـDNS، طلع الأسرع في الفحص.', en: 'Try ' + fast.n + ' for DNS, it was fastest here.', act: 'dnsUse', v: fast.id }); }
+  if (!dns) tip.push({ ar: 'اعمل فحص DNS، واختار الأسرع عشان المواقع تفتح أسرع.', en: 'Run a DNS test and pick the fastest so sites open quicker.', href: '#dns' });
+  if (!sp) tip.push({ ar: 'اعمل قياس سرعة عشان نعرف خطك بيدّي كام فعلًا.', en: 'Run a speed test to see what your line actually delivers.', href: '#traffic' });
+  if (sp && sp.ping >= 120) tip.push({ ar: 'زمن الرد عالي: قرّب من الراوتر أو استخدم كابل، وقلّل الأجهزة اللي بتحمّل.', en: 'High ping: move closer to the router or use a cable, and reduce heavy devices.' });
+  if (sp && sp.down < 10) tip.push({ ar: 'السرعة بطيئة: قيس بالكابل؛ لو نفس الرقم فالمشكلة من الخط، كلّم الشركة.', en: 'Slow speed: test over cable; if it is the same, it is the line — contact your provider.' });
+  if (outs > 1) tip.push({ ar: 'الخط بيقع كتير: ده من الشركة مش من الواي فاي. انسخ تقرير الانقطاعات وابعته لـWE.', en: 'The line drops often: that is the provider, not Wi-Fi. Copy the outage report and send it to your ISP.', href: '#home' });
+  if (strangers > 0) tip.push({ ar: 'في أجهزة مش معرّفة على شبكتك، راجعها ولو مش بتاعتك غيّر باسورد الواي فاي.', en: 'Unknown devices are on your network — review them, and change the Wi-Fi password if any are not yours.', href: '#devices' });
+  tip.push({ ar: 'للسرعة: استخدم شبكة 5GHz للأجهزة القريبة، وخلّي الحماية WPA2/WPA3.', en: 'For speed: use the 5GHz network for nearby devices, and keep security on WPA2/WPA3.', href: '#wifi' });
+  const bad = find.some((x) => x.st === 'bad'), warn = find.some((x) => x.st === 'warn');
+  const lvl = S.busy.all ? [T('بنفحص…', 'Checking…'), ''] : bad ? [T('فيه مشكلة محتاجة حل', 'There is a problem to fix'), 'bad'] : warn ? [T('شغّال، مع حاجات تتحسّن', 'Working, with things to improve'), 'warn'] : [T('شبكتك تمام', 'Your network is healthy'), 'ok'];
+  return h`<section class="panel reco ${lvl[1]}"><div class="reco-h"><span class="tag ${lvl[1] || 'ok'}">${T('نتيجة الفحص', 'Check result')}</span><h2>${lvl[0]}</h2></div>
+  ${find.length ? h`<ul class="checks">${find.map((f) => h`<li><span class="dot ${f.st}"></span><b>${f.label}</b><span class="mut">${f.note}</span></li>`)}</ul>` : h`<p class="mut">${T('اضغط «فحص شامل» ونجيبلك نتيجة وتوصيات.', 'Press “Full check” for a result and tips.')}</p>`}
+  ${tip.length ? h`<h3 style="margin:14px 0 6px">${T('تحسين السرعة والاستجابة', 'Improve speed and response')}</h3><ul class="tips">${tip.map((t) => h`<li>${T(t.ar, t.en)} ${t.act ? h`<button class="lnk" data-act="${t.act}" data-v="${t.v}">${T('نفّذ', 'Do it')}</button>` : t.href ? h`<a class="lnk" href="${t.href}">${T('روح', 'Open')}</a>` : ''}</li>`)}</ul>` : ''}</section>`;
+}
+
 let watchTimer;
 function watch() { clearInterval(watchTimer); if (BRIDGE && store.get('watch')) watchTimer = setInterval(() => scan(true), 3e5); }
 
@@ -621,7 +703,8 @@ function verdict(v) {
 const VIEWS = {
   home(v) {
     const [t, d] = verdict(v), r = v.status && v.status.router, sp = v.speeds[0], strangers = v.scan ? v.scan.devices.filter((x) => !isOk(v, x)).length : 0;
-    return h`${head(t, d, h`<button class="btn" id="chk" data-act="checkAll" ${off(S.busy.all)}>${T('افحص الشبكة', 'Check network')}</button>`)}
+    return h`${head(t, d, h`<button class="btn" id="chk" data-act="checkAll" ${off(S.busy.all)}>${S.busy.all ? T('بيفحص…', 'Checking…') : T('فحص شامل', 'Full check')}</button>`)}
+    ${healthReport(v)}
     ${strangers > 0 && h`<div class="note warn" style="margin-bottom:16px">${T('أجهزة لسه ماعرّفتش عليها: ' + strangers + '.', 'Devices you have not named yet: ' + strangers + '.')} <a href="#devices">${T('راجعها', 'Review')}</a></div>`}
     <div class="two">
       ${v.bridge || v.ext ? h`<section class="panel"><h2>${T('الراوتر', 'Router')}</h2>${r ? routerFacts(r) : addressForm()}</section>`
@@ -666,6 +749,7 @@ const VIEWS = {
     const msg = { ping: T('بيقيس زمن الرد…', 'Measuring ping…'), down: T('بيقيس التنزيل…', 'Measuring download…'), up: T('بيقيس الرفع…', 'Measuring upload…'), done: T('خلص القياس.', 'Done.'), stopped: T('وقفت القياس، ومفيش نتيجة اتحفظت.', 'Stopped. Nothing was saved.'), failed: T('القياس ماكملش. اتأكد من النت وجرّب تاني.', 'The test did not finish. Check your connection and try again.') }[s.step];
     return h`${head(T('سرعة النت', 'Internet speed'), T('القياس من جهازك لأقرب سيرفر Cloudflare. بيستهلك لحد 47 ميجابايت من الباقة.', 'Measured from this device to the nearest Cloudflare server. Uses up to 47 MB of data.'), S.busy.speed ? h`<button class="btn o" id="spd" data-act="stopSpeed">${T('وقّف', 'Stop')}</button>` : h`<button class="btn" id="spd" data-act="speed">${T('ابدأ القياس', 'Start test')}</button>`)}
     ${S.speed && !S.demo && h`<section class="panel"><p class="mut" role="status" style="margin-bottom:10px">${msg}</p><div id="live">${speedLive()}</div></section>`}
+    ${S.speed && S.speed.step === 'done' && !S.demo ? speedReco(v.speeds[0]) : ''}
     <section class="panel"><h2>${T('القياسات اللي فاتت', 'Past results')}</h2>${v.speeds.length ? h`<div class="scroll"><table><thead><tr><th>${T('تنزيل', 'Down')} (Mbps)</th><th aria-hidden="true"></th><th>${T('رفع', 'Up')}</th><th>${T('زمن الرد', 'Ping')}</th><th>${T('الوقت', 'When')}</th></tr></thead><tbody>${v.speeds.slice(0, 20).map((x) => h`<tr><td class="mono">${num(x.down, 1)}</td><td style="width:35%"><div class="meter"><i style="width:${Math.round(x.down / max * 100)}%"></i></div></td><td class="mono">${num(x.up, 1)}</td><td class="mono">${num(x.ping)} ms</td><td>${when(x.t)}</td></tr>`)}</tbody></table></div>` : h`<p class="empty">${T('أول قياس هيظهر هنا، وبعده تقدر تقارن الصبح بالليل.', 'Your first result appears here, so you can compare morning and night.')}</p>`}</section>
     <div class="note">${T('قيس بالكابل عشان تعرف سرعة الخط، وبعدها بالواي فاي من نفس المكان. الفرق هو اللي بيضيع في الواي فاي. ', 'Measure over cable to learn the line speed, then over Wi-Fi from the same spot. The gap is what Wi-Fi loses.')} <a href="#usage">${T('شوف استهلاكك', 'See your usage')}</a></div>`;
   },
@@ -674,6 +758,7 @@ const VIEWS = {
     const fr = (blocked, l) => h`<li>${l} <span class="tag ${blocked ? 'ok' : 'warn'}">${blocked ? T('ماتفتحتش', 'did not open') : T('اتفتحت', 'opened')}</span></li>`;
     const psSet = "Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | Set-DnsClientServerAddress ";
     return h`${head(T('اختار الـDNS المناسب', 'Pick the right DNS'), T('الـDNS بيحوّل اسم الموقع لعنوانه. بيفرق في سرعة فتح المواقع وفي الحجب، ومابيزوّدش سرعة التنزيل.', 'DNS turns a site name into its address. It affects how fast sites start opening and what gets blocked, not download speed.'), h`<button class="btn" id="dt" data-act="dnsTest" ${off(S.busy.dns)}>${S.busy.dns ? T('بيقيس ' + Math.min(DNS.length, res.rows.length + 1) + ' من ' + DNS.length, 'Testing ' + Math.min(DNS.length, res.rows.length + 1) + ' of ' + DNS.length) : T('قيس كل الخدمات', 'Test all services')}</button>`)}
+    ${res && res.rows.length > 0 && !S.demo && !S.busy.dns ? recoPanel(res) : ''}
     ${res && res.rows.length > 0 && !S.demo && h`<section class="panel"><h2>${T('النتيجة من جهازك', 'Results from your device')}</h2><div class="scroll"><table><thead><tr><th>DNS</th><th>${T('الرد المعتاد', 'Typical')}</th><th>${T('التذبذب', 'Spread')}</th><th>${T('ماردّش', 'Lost')}</th></tr></thead><tbody>${res.rows.map((r) => h`<tr><td>${r.n}</td><td class="mono">${r.ms === null ? '—' : num(r.ms) + ' ms'}</td><td class="mono">${r.spread === null ? '—' : num(r.spread) + ' ms'}</td><td class="mono">${r.lost}/${r.of}</td></tr>`)}</tbody></table></div>
       ${res.router && h`<p class="sm" style="margin-top:10px">${T('الـDNS اللي في راوترك', 'Your router’s DNS')} (<span class="mono">${res.router.ip}</span>): <b class="mono">${res.router.ms === null ? T('ماردّش', 'no answer') : num(res.router.ms, 1) + ' ms'}</b>. ${T('رقمه بيطلع أقل لأنه جنبك وبيحفظ الردود ومن غير تشفير.', 'It looks lower because it is next to you, caches answers and is not encrypted.')}</p>`}
       <p class="mut sm" style="margin-top:10px">${T('القياس بالـDNS المشفّر من المتصفح، 8 أسماء لكل خدمة. قارن الخدمات ببعضها، مش برقم من برنامج تاني.', 'Measured over encrypted DNS from the browser, 8 names per service. Compare services with each other, not with other tools.')}</p></section>`}
@@ -863,6 +948,7 @@ const ACT = {
   checkAll, scan() { if (!demoStop()) scan(); }, view() { S.view = S.view === 'list' ? 'map' : 'list'; render(); },
   speed: runSpeed, stopSpeed() { speedAbort.abort(); }, dnsTest: testDns, filter: testFilter,
   dnsPick(v) { plan.dns = v; persist(); render(); },
+  dnsUse(v) { plan.dns = v; persist(); render(); setTimeout(() => { const el = [...document.querySelectorAll('.main h2')].find((x) => /طبّق|Apply/.test(x.textContent)); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); toast(T('اخترنا ' + (DNS.find((d) => d.id === v) || {}).n + '. طبّقه على الراوتر من الخطوات.', 'Selected. Apply it on your router using the steps.')); }, 60); },
   connect() { if (!demoStop()) { const a = $('#addr').value; dropFrame(); connect(a); } },
   async find() {
     if (demoStop()) return;

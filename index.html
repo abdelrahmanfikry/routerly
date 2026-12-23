@@ -112,6 +112,19 @@ th,td{text-align:start;padding:10px 8px;border-top:1px solid var(--line);white-s
 thead th{border-top:0;color:var(--mut);font-size:13px;font-weight:600}
 .meter{height:8px;background:var(--sunk);border-radius:2px;overflow:hidden;min-width:70px}
 .meter i{display:block;height:100%;background:var(--led)}
+.meter.q{height:14px;border-radius:4px;margin:12px 0 8px}.meter.warn i{background:var(--led-warn)}.meter.bad i{background:var(--led-bad)}
+.big .mono{font:inherit}
+.seg{display:inline-flex;background:var(--sunk);border-radius:9px;padding:3px;margin-bottom:16px;max-width:100%}
+.seg button{border:0;background:none;color:var(--ink);font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:6px 16px;border-radius:7px;cursor:pointer}
+.seg button:hover{background:var(--panel)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.site{display:grid;grid-template-columns:minmax(0,200px) minmax(60px,1fr) 170px;gap:2px 16px;align-items:center}
+.site .who{font-weight:650;overflow-wrap:anywhere}.site .amt{display:flex;gap:4px 8px;justify-content:flex-end;align-items:baseline;white-space:nowrap;font-weight:650}.site .amt .sm{min-width:48px;text-align:end;font-weight:400}
+.site .sub{grid-column:1/-1}.site.other .meter i{background:var(--led-off)}
+.days{display:flex;align-items:flex-end;gap:3px;height:170px;padding-bottom:26px;border-bottom:0}
+.day{flex:1;max-width:46px;height:100%;display:flex;align-items:flex-end;position:relative;background:linear-gradient(var(--line),var(--line)) bottom/100% 1px no-repeat}
+.day i{display:block;width:100%;background:var(--led);border-radius:4px 4px 0 0}.day:hover i{background:var(--go)}
+.day span{position:absolute;top:calc(100% + 5px);inset-inline-start:0;font-size:12px;color:var(--mut);white-space:nowrap}
+.day:last-child:not(:first-child) span{inset-inline:auto 0}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 .pick button{font:inherit;color:inherit;text-align:start;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 14px;cursor:pointer;min-height:44px}
 .pick button:hover{border-color:var(--go)}
@@ -144,6 +157,7 @@ details[open]>summary::before{content:"−"}
   .tabs{display:flex;position:fixed;inset:auto 0 0;background:var(--panel);border-top:1px solid var(--line);z-index:10;padding-bottom:env(safe-area-inset-bottom)}
   .tabs a,.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;font:inherit;font-weight:600;font-size:13px;line-height:1.2;color:var(--mut);text-decoration:none;border:0;background:none;cursor:pointer}
   .tabs [aria-current]{color:var(--go);box-shadow:inset 0 3px var(--go)}
+  .site{grid-template-columns:minmax(0,1fr) auto}.site .meter{grid-column:1/-1;grid-row:2}.seg{display:flex}.seg button{flex:1;padding:6px 4px}
   .dev{grid-template-columns:minmax(0,1fr) auto}.dev .at{grid-column:1;grid-row:2}.dev .acts{grid-row:1/3;grid-column:2}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -186,6 +200,7 @@ const ICON = {
   router: '<rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h3M7 13V5M17 13V5"/>', remote: '<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>',
   key: '<circle cx="8" cy="8" r="4"/><path d="M11 11l9 9M17 17l2-2"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   cog: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', usage: '<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>',
   moon: '<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>', more: '<path d="M4 7h16M4 12h16M4 17h16"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
 };
 const ic = (n) => raw('<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + ICON[n] + '</svg>');
@@ -267,7 +282,7 @@ const DEMO = {
   speeds: [{ t: Date.now() - 36e5, down: 29.8, up: 8.4, ping: 31 }, { t: Date.now() - 864e5, down: 17.4, up: 8.1, ping: 44 }],
   events: [{ t: Date.now() - 18e5, kind: 'warn', ar: 'جهاز جديد على الشبكة: 192.168.1.44', en: 'New device on the network: 192.168.1.44' }],
 };
-const V = () => (S.demo ? { ...DEMO, bridge: true } : { status: S.status, internet: S.internet, scan: S.scan, known, speeds, events, bridge: !!BRIDGE });
+const V = () => (S.demo ? { ...DEMO, usage: DEMO_USAGE, bridge: true } : { usage: S.usage, status: S.status, internet: S.internet, scan: S.scan, known, speeds, events, bridge: !!BRIDGE });
 const demoStop = () => { if (S.demo) toast(T('ده مثال للعرض. اقفله الأول.', 'This is a demo. Close it first.')); return S.demo; };
 const downNow = () => !S.demo && (S.err === 'BRIDGE_DOWN' || S.err === 'FORBIDDEN');
 
@@ -448,11 +463,83 @@ async function checkAll() {
 let watchTimer;
 function watch() { clearInterval(watchTimer); if (BRIDGE && store.get('watch')) watchTimer = setInterval(() => scan(true), 3e5); }
 
+/* ===== الاستهلاك ===== */
+const GB = 2 ** 30;
+const size = (b) => { const [n, u] = b >= GB ? [b / GB, T('جيجا', 'GB')] : b >= 2 ** 20 ? [b / 2 ** 20, T('ميجا', 'MB')] : [b / 1024, T('كيلو', 'KB')]; return h`<span class="mono">${num(n, n < 10 && b >= 2 ** 20 ? 2 : n < 100 && b >= 2 ** 20 ? 1 : 0)}</span> <small>${u}</small>`; };
+const sizeText = (b) => flat(size(b)).replace(/<[^>]+>/g, '');
+const RANGES = { today: ['النهارده', 'Today'], week: ['7 أيام', '7 days'], month: ['الباقة الحالية', 'This cycle'] };
+const dayName = (k) => new Date(k + 'T12:00:00').toLocaleDateString(LANG ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short' });
+const usageWhy = (c) => { const m = {
+  PROXY_EXISTS: ['ويندوز متظبط على بروكسي تاني (برنامج شغل أو VPN)، فمالمسناهوش. اقفله الأول لو عاوز تعدّ المواقع.', 'Windows already uses another proxy (work software or a VPN), so we left it alone. Turn it off first to measure sites.'],
+  METER_PORT_BUSY: ['المنفذ 7799 مشغول ببرنامج تاني. اقفله أو شغّل Routerly بـ METER_PORT مختلف.', 'Port 7799 is in use. Close that program or start Routerly with another METER_PORT.'],
+  PROXY_SET_FAILED: ['ويندوز رفض تغيير إعداد البروكسي.', 'Windows refused the proxy setting.'], BAD_PLAN: ['راجع أرقام الباقة.', 'Check the plan numbers.'], SAVE_FAILED: ['الأرقام ماتحفظتش على الهارد. اتأكد إن فيه مساحة.', 'Could not save to disk. Check free space.'] }[c]; return m ? T(m[0], m[1]) : why(c); };
+async function loadUsage(quiet) {
+  if (!BRIDGE || S.demo) return;
+  try { S.usage = await api('usage'); S.usageErr = ''; quotaAlert(); } catch (e) { S.usageErr = e.message; }
+  if (!quiet) paintUsage();
+}
+async function usagePost(what, body) {
+  try { S.usage = await api('usage/' + what, body); S.usageErr = ''; paintUsage(); return true; }
+  catch (e) { S.usageErr = e.message; paintUsage(); toast(usageWhy(e.message)); return false; }
+}
+function paintUsage() { const b = $('#usage'); if (page === 'usage' && b) { const act = document.activeElement, id = act && b.contains(act) && act.id; b.innerHTML = flat(usageBody(V())); if (id && document.getElementById(id)) document.getElementById(id).focus({ preventScroll: true }); } else if (page === 'home') { const c = $('#usageCard'); if (c) c.innerHTML = flat(usageCard(V())); } }
+function quotaAlert() {
+  const p = S.usage.plan; if (!p.gb) return;
+  const pct = p.used / (p.gb * GB) * 100, level = pct >= 100 ? 100 : pct >= 80 ? 80 : 0, key = p.start + ':' + p.gb + ':' + level;
+  if (!level || store.get('quotaAlert') === key) return;
+  store.set('quotaAlert', key);
+  const ar = level === 100 ? 'الباقة خلصت حسب العدّاد' : 'استهلكت 80% من الباقة', en = level === 100 ? 'Your plan is used up by our count' : 'You have used 80% of your plan';
+  log('warn', ar, en); if (window.Notification && Notification.permission === 'granted') new Notification('Routerly', { body: T(ar, en) }); else toast(T(ar, en));
+}
+function quotaBar(p) {
+  if (!p.gb) return h`<p class="mut">${T('اكتب حجم باقتك ويوم التجديد، وهنقولك فاضل كام وننبهك قبل ما تخلص.', 'Enter your plan size and renewal day to see what is left and get a warning.')}</p><div class="acts" style="margin-top:12px"><button class="btn o" id="planB" data-act="planOpen">${T('حدّد الباقة', 'Set my plan')}</button></div>`;
+  const all = p.gb * GB, pct = p.used / all * 100, cls = pct >= 100 ? 'bad' : pct >= 80 ? 'warn' : '';
+  return h`<div class="big">${pct >= 100 ? size(p.used - all) : size(all - p.used)}</div><p class="mut sm">${pct >= 100 ? T('زيادة عن الباقة', 'over your plan') : T('فاضل من ', 'left of ')}${pct < 100 && h`<span class="mono">${num(p.gb, p.gb % 1 ? 1 : 0)}</span> ${T('جيجا', 'GB')}`}</p>
+  <div class="meter q ${cls}" role="img" aria-label="${T('مستهلك ', 'Used ') + num(pct) + '%'}"><i style="width:${Math.min(100, pct).toFixed(1)}%"></i></div>
+  <p class="sm">${T('مستهلك', 'Used')} <b class="mono">${num(pct)}%</b> · ${T('التجديد', 'Renews')} ${dayName(p.end)} (${T('فاضل ' + p.left + ' يوم', p.left + ' days left')})</p><div class="acts" style="margin-top:10px"><button class="btn o" id="planB" data-act="planOpen">${T('عدّل الباقة', 'Edit plan')}</button></div>`;
+}
+function dayChart(u) {
+  const m = Math.max(1, ...u.days.map((d) => Math.max(d.total, d.home || 0))), n = u.days.length;
+  return h`<div class="days" role="img" aria-label="${T('الاستهلاك كل يوم، أعلى يوم ', 'Usage per day, highest ') + sizeText(m)}">${u.days.map((d, i) => { const v = Math.max(d.total, d.home || 0); return h`<div class="day" title="${dayName(d.d) + ': ' + sizeText(v)}"><i style="height:${v ? Math.max(2, v / m * 100).toFixed(1) : 0}%"></i>${(n <= 8 || i === 0 || i === n - 1) && h`<span>${dayName(d.d)}</span>`}</div>`; })}</div>`;
+}
+function siteList(u, r) {
+  const t = u.track, other = Math.max(0, r.total - r.measured), top = Math.max(1, other, ...r.sites.map((s) => s.down + s.up)), shown = S.allSites ? r.sites : r.sites.slice(0, 10);
+  const row = (name, b, sub, cls) => h`<li class="site ${cls}"><div class="who">${name}</div><div class="meter"><i style="width:${(b / top * 100).toFixed(1)}%"></i></div><div class="amt">${size(b)}<span class="mut sm">${r.total ? num(b / r.total * 100, b / r.total < .1 ? 1 : 0) + '%' : ''}</span></div>${sub && h`<div class="sub mut sm">${sub}</div>`}</li>`;
+  return h`${r.sites.length || other ? h`<ul class="list sites">${shown.map((s) => row(h`<bdi class="ltr">${s.site}</bdi>`, s.down + s.up, h`${T('تنزيل', 'Down')} ${size(s.down)} · ${T('رفع', 'Up')} ${size(s.up)}`))}${other > 0 && row(T('برامج تانية وتحديثات', 'Other apps and updates'), other, T('اللي ماعدّاش على عدّاد المواقع: ألعاب، تحديثات، ونقل ملفات جوه البيت.', 'Traffic that skipped the site meter: games, updates and file copies inside your home.'), 'other')}</ul>${r.sites.length > 10 && h`<button class="btn o" id="moreS" data-act="allSites">${S.allSites ? T('أقل', 'Fewer') : T('كل المواقع (' + r.count + ')', 'All sites (' + r.count + ')')}</button>`}` : h`<p class="empty">${t.on ? T('افتح أي موقع وهيظهر هنا خلال ثواني.', 'Open any site and it appears here within seconds.') : T('شغّل عدّاد المواقع عشان القايمة تظهر.', 'Turn on the site meter to fill this list.')}</p>`}`;
+}
+function trackPanel(u) {
+  const t = u.track, on = t.on && !t.error;
+  return h`<section class="panel"><div class="head" style="margin:0;align-items:center"><div><h2>${T('عدّاد المواقع', 'Site meter')} <span class="tag ${on ? 'ok' : 'warn'}">${on ? T('شغّال', 'On') : T('واقف', 'Off')}</span></h2><p class="sm">${on ? T('بيعدّ أي متصفح على الكمبيوتر ده. المواقع اللي كانت مفتوحة قبل التشغيل بتتعدّ بعد ما تقفل المتصفح وتفتحه.', 'Counts every browser on this computer. Restart browsers that were already open.') : T('بيخلّي اتصال المتصفح يعدّي على البرنامج اللي على جهازك، فيعدّ حجم كل موقع من غير ما يشوف محتواه أو يفك تشفيره. ولو البرنامج اتقفل، النت بيكمّل عادي.', 'Routes browser traffic through the program on this computer, which counts bytes per site without seeing or decrypting content. If the program closes, your internet keeps working.')}</p></div><button class="btn ${on && 'o'}" id="trk" data-act="track" data-v="${on ? '' : '1'}">${on ? T('وقّفه', 'Turn off') : T('شغّله', 'Turn on')}</button></div>
+  ${t.error && h`<p class="note bad" role="alert" style="margin-top:12px">${usageWhy(t.error)}</p>`}${t.on && !t.auto && h`<p class="note" style="margin-top:12px">${T('على Mac وLinux حط العنوان ده بنفسك في إعدادات الشبكة ← Automatic proxy configuration:', 'On Mac and Linux, enter this yourself under network settings, Automatic proxy configuration:')}</p>${code(t.pac)}`}</section>`;
+}
+function usageBody(v) {
+  const u = v.usage; if (!u) return h`<div class="panel empty">${S.usageErr ? usageWhy(S.usageErr) : T('بيقرا الأرقام…', 'Reading…')}</div>`;
+  const k = S.range || 'today', r = u[k];
+  return h`${S.usageErr && !S.demo && h`<div class="note bad" role="alert" style="margin-bottom:16px">${usageWhy(S.usageErr)}</div>`}${u.saveError && h`<div class="note bad" role="alert" style="margin-bottom:16px">${usageWhy('SAVE_FAILED')}</div>`}
+  <div class="seg" role="group" aria-label="${T('المدة', 'Period')}">${Object.entries(RANGES).map(([id, l]) => h`<button id="r_${id}" data-act="range" data-v="${id}" aria-pressed="${String(id === k)}">${T(l[0], l[1])}</button>`)}</div>
+  <div class="two"><section class="panel"><h2>${T('الكمبيوتر ده', 'This computer')}</h2><div class="big">${size(r.total)}</div><p class="mut sm">${T('تنزيل', 'Down')} ${size(r.down)} · ${T('رفع', 'Up')} ${size(r.up)}</p>
+    <dl class="kv" style="margin-top:14px"><dt>${T('البيت كله', 'Whole home')}</dt><dd>${r.home !== null ? h`<b>${size(r.home)}</b>` : u.home ? T('بدأ العدّ', 'Counting started') : h`<span class="mut">${T('راوترك مش بيبعته', 'Your router does not report it')}</span>`}</dd><dt>${T('بيعدّ من', 'Counting since')}</dt><dd>${when(u.since)}</dd></dl></section>
+  <section class="panel"><h2>${T('الباقة', 'Your plan')}</h2>${quotaBar(u.plan)}</section></div>
+  <section class="panel"><h2>${T('كل موقع سحب كام؟', 'How much did each site use?')}</h2>${siteList(u, r)}</section>
+  ${trackPanel(u)}
+  <section class="panel"><h2>${T('يوم بيوم في الباقة الحالية', 'Day by day this cycle')}</h2>${dayChart(u)}</section>`;
+}
+const usageHow = () => h`<section class="panel"><details><summary>${T('الأرقام دي بتتحسب إزاي؟', 'How is this counted?')}</summary><ul class="steps sm"><li>${T('العدّ شغّال طول ما برنامج Routerly شغّال. اللي قبل التركيب مش موجود.', 'Counting runs while Routerly runs. Nothing before installation is included.')}</li><li>${T('الموقع بيتعدّ باسم صاحبه: فيديوهات يوتيوب بتيجي من googlevideo.com وبتتحسب على youtube.com.', 'Traffic is credited to the owner: googlevideo.com counts as youtube.com.')}</li><li>${T('رقم شركة النت بيبقى أعلى شوية، لأنه بيحسب غلاف كل رسالة كمان، وبيحسب كل أجهزة البيت.', 'Your provider shows slightly more: it also counts packet overhead and every device at home.')}</li><li>${T('لو راوترك مش بيبعت رقم البيت، الباقة بتتحسب من الكمبيوتر ده بس.', 'If your router does not report home usage, the plan is based on this computer only.')}</li><li>${T('الأسماء والأرقام محفوظة على جهازك بس.', 'Names and numbers stay on this computer.')}</li></ul></details><button class="btn bad" data-act="usageClear">${T('امسح أرقام الاستهلاك', 'Erase usage data')}</button></section>`;
+function usageCard(v) {
+  const u = v.usage;
+  return h`<h2>${T('الاستهلاك النهارده', 'Usage today')}</h2>${u ? h`<div class="big">${size(u.today.total)}</div><p class="mut sm">${u.today.sites[0] ? h`${T('الأعلى: ', 'Top: ')}<bdi>${u.today.sites[0].site}</bdi> ${size(u.today.sites[0].down + u.today.sites[0].up)}` : T('عدّاد المواقع واقف أو لسه مافيش مواقع.', 'Site meter is off or no sites yet.')}</p>` : h`<p class="mut">${T('كام جيجا سحبت، وأنهي موقع سحب أكتر.', 'How many GB you used, and which site used most.')}</p>`}<div class="acts" style="margin-top:14px"><a class="btn o" href="#usage">${T('شوف كل المواقع', 'See every site')}</a></div>`;
+}
+const DEMO_USAGE = (() => {
+  const mk = (f) => { const sites = [['youtube.com', 3.1], ['facebook.com', 1.2], ['tiktok.com', .74], ['google.com', .31], ['github.com', .12], ['whatsapp.com', .05]].map(([site, g]) => ({ site, down: g * f * GB * .94, up: g * f * GB * .06 })), m = sites.reduce((a, s) => a + s.down + s.up, 0), total = m + 1.4 * f * GB; return { total, down: total * .92, up: total * .08, home: total * 1.7, measured: m, count: 6, sites }; };
+  const days = [5, 7, 3, 9, 6, 8, 4, 7, 10, 6, 5, 6.9].map((g, i) => { const d = new Date(); d.setDate(d.getDate() - 11 + i); return { d: d.toLocaleDateString('en-CA'), total: g * GB, home: g * 1.7 * GB }; }), end = new Date(); end.setDate(end.getDate() + 18);
+  return { since: Date.now() - 11 * 864e5, today: mk(1), week: mk(6.5), month: mk(11), days, plan: { gb: 200, day: 1, before: 0, used: 130 * GB, start: days[0].d, end: end.toLocaleDateString('en-CA'), left: 18 }, track: { on: true, active: true, auto: true, error: '', pac: '', open: 0 }, home: true, computer: true, saveError: '' };
+})();
+
 /* ===== الصفحات ===== */
 const PAGES = {
-  home: ['home', 'الحالة', 'Status'], devices: ['devices', 'الأجهزة', 'Devices'], browser: ['router', 'صفحة الراوتر', 'Router page'], traffic: ['chart', 'السرعة', 'Speed'], dns: ['globe', 'الـDNS', 'DNS'],
+  home: ['home', 'الحالة', 'Status'], usage: ['usage', 'الاستهلاك', 'Usage'], devices: ['devices', 'الأجهزة', 'Devices'], browser: ['router', 'صفحة الراوتر', 'Router page'], traffic: ['chart', 'السرعة', 'Speed'], dns: ['globe', 'الـDNS', 'DNS'],
   wifi: ['wifi', 'الواي فاي', 'Wi-Fi'], family: ['users', 'العائلة والحجب', 'Family and blocking'], presets: ['bolt', 'وصفات جاهزة', 'Recipes'], remote: ['remote', 'من برّه البيت', 'Away from home'], recovery: ['key', 'نسيت الباسورد', 'Forgot password'],
-  logs: ['list', 'السجل', 'Log'], settings: ['cog', 'الإعدادات', 'Settings'],
+  logs: ['clock', 'السجل', 'Log'], settings: ['cog', 'الإعدادات', 'Settings'],
 };
 const ALIAS = { map: 'devices', security: 'family' };
 const head = (t, d, a) => h`<div class="head"><div><h1 tabindex="-1">${t}</h1>${d && h`<p>${d}</p>`}</div>${a}</div>`;
@@ -481,7 +568,13 @@ const VIEWS = {
         : h`<section class="panel"><h2>${T('البرنامج اللي على جهازك', 'The program on your computer')}</h2><p class="mut">${T('بيعرض الأجهزة المتوصلة، وبيفتح صفحة راوترك هنا، ومابيبعتش أي بيانات برّه بيتك.', 'It lists connected devices and opens your router page here. It sends nothing outside your home.')}</p><div class="acts" style="margin-top:14px"><a class="btn o" href="#browser">${T('شغّله في 3 خطوات', 'Set it up in 3 steps')}</a>${demoOffer()}</div></section>`}
       <section class="panel"><h2>${T('آخر قياس سرعة', 'Last speed test')}</h2>${sp ? h`<div class="big">${num(sp.down, 1)} <small>Mbps</small></div><p class="mut sm">${T('رفع', 'Upload')} <span class="mono">${num(sp.up, 1)}</span> · ${T('زمن الرد', 'ping')} <span class="mono">${num(sp.ping)} ms</span> · ${when(sp.t)}</p>` : h`<p class="mut">${T('لسه ماقستش.', 'Not measured yet.')}</p>`}<div class="acts" style="margin-top:14px"><a class="btn o" href="#traffic">${T('قيس السرعة', 'Measure speed')}</a><a class="btn o" href="#dns">${T('قيس الـDNS', 'Test DNS')}</a></div></section>
     </div>
+    <section class="panel" id="usageCard">${usageCard(v)}</section>
     <section class="panel"><h2>${T('آخر اللي حصل', 'Recent events')}</h2>${eventList(v.events.slice(0, 5))}</section>`;
+  },
+  usage(v) {
+    const t = T('سحبت قد إيه من النت؟', 'How much data did you use?');
+    if (!v.bridge) return h`${head(t)}<div class="panel"><h2>${T('محتاج البرنامج الصغير على جهازك', 'This needs the small program on your computer')}</h2><p class="mut">${T('بيعدّ كام جيجا سحبت، وكل موقع سحب كام، وفاضل كام من الباقة. موقع مفتوح في المتصفح لوحده مايقدرش يشوف باقي المواقع.', 'It counts your data, how much each site used and what is left of your plan. A web page alone cannot see other sites.')}</p><div class="acts" style="margin-top:14px"><a class="btn" href="#browser">${T('شغّله في 3 خطوات', 'Set it up in 3 steps')}</a>${demoOffer()}</div></div>`;
+    return h`${head(t, T('بيتحدّث لوحده كل 5 ثواني.', 'Updates every 5 seconds.'))}<div id="usage">${usageBody(v)}</div>${usageHow()}`;
   },
   devices(v) {
     const title = T('مين على شبكتك؟', 'Who is on your network?');
@@ -510,7 +603,7 @@ const VIEWS = {
     return h`${head(T('سرعة النت', 'Internet speed'), T('القياس من جهازك لأقرب سيرفر Cloudflare. بيستهلك لحد 47 ميجابايت من الباقة.', 'Measured from this device to the nearest Cloudflare server. Uses up to 47 MB of data.'), S.busy.speed ? h`<button class="btn o" id="spd" data-act="stopSpeed">${T('وقّف', 'Stop')}</button>` : h`<button class="btn" id="spd" data-act="speed">${T('ابدأ القياس', 'Start test')}</button>`)}
     ${S.speed && !S.demo && h`<section class="panel"><p class="mut" role="status" style="margin-bottom:10px">${msg}</p><div id="live">${speedLive()}</div></section>`}
     <section class="panel"><h2>${T('القياسات اللي فاتت', 'Past results')}</h2>${v.speeds.length ? h`<div class="scroll"><table><thead><tr><th>${T('تنزيل', 'Down')} (Mbps)</th><th aria-hidden="true"></th><th>${T('رفع', 'Up')}</th><th>${T('زمن الرد', 'Ping')}</th><th>${T('الوقت', 'When')}</th></tr></thead><tbody>${v.speeds.slice(0, 20).map((x) => h`<tr><td class="mono">${num(x.down, 1)}</td><td style="width:35%"><div class="meter"><i style="width:${Math.round(x.down / max * 100)}%"></i></div></td><td class="mono">${num(x.up, 1)}</td><td class="mono">${num(x.ping)} ms</td><td>${when(x.t)}</td></tr>`)}</tbody></table></div>` : h`<p class="empty">${T('أول قياس هيظهر هنا، وبعده تقدر تقارن الصبح بالليل.', 'Your first result appears here, so you can compare morning and night.')}</p>`}</section>
-    <div class="note">${T('قيس بالكابل عشان تعرف سرعة الخط، وبعدها بالواي فاي من نفس المكان. الفرق هو اللي بيضيع في الواي فاي. استهلاك الباقة الشهري بيظهر عند شركة النت.', 'Measure over cable to learn the line speed, then over Wi-Fi from the same spot. The gap is what Wi-Fi loses. Your provider shows monthly usage.')}</div>`;
+    <div class="note">${T('قيس بالكابل عشان تعرف سرعة الخط، وبعدها بالواي فاي من نفس المكان. الفرق هو اللي بيضيع في الواي فاي. ', 'Measure over cable to learn the line speed, then over Wi-Fi from the same spot. The gap is what Wi-Fi loses.')} <a href="#usage">${T('شوف استهلاكك', 'See your usage')}</a></div>`;
   },
   dns(v) {
     const p = dnsPick(), res = S.dns, sys = v.status && v.status.systemDns, f = S.filter;
@@ -574,7 +667,7 @@ const VIEWS = {
   settings() {
     const s = store.get('session') || {}, th = store.get('theme') || '';
     return h`${head(T('الإعدادات', 'Settings'))}<div class="two"><section class="panel stack"><h2>${T('الشكل واللغة', 'Appearance and language')}</h2><label class="f">${T('الألوان', 'Colours')}<select id="thS" data-chg="theme">${[['', T('زي الجهاز', 'Same as device')], ['light', T('فاتح', 'Light')], ['dark', T('غامق', 'Dark')]].map(([k, l]) => h`<option value="${k}" ${k === th && raw('selected')}>${l}</option>`)}</select></label><label class="f">${T('اللغة', 'Language')}<select id="lgS" data-chg="lang"><option value="0" ${!LANG && raw('selected')}>العربية</option><option value="1" ${LANG === 1 && raw('selected')}>English</option></select></label></section>
-    <section class="panel stack"><h2>${T('بياناتك', 'Your data')}</h2><p class="mut">${T('أسماء الأجهزة والخطة والقياسات محفوظة في المتصفح ده بس. مفيش حساب ولا سيرفر.', 'Device names, plans and results live only in this browser. No account, no server.')}</p><div class="acts"><button class="btn o" data-act="export">${T('نزّل نسخة', 'Download a copy')}</button><button class="btn o" data-act="import">${T('رجّع نسخة', 'Restore a copy')}</button><button class="btn bad" data-act="wipe">${T('امسح كل حاجة', 'Erase everything')}</button></div><input type="file" id="file" accept="application/json" hidden data-chg="file"><p class="mut sm">${s.name && s.email !== 'guest@routerly' ? T('الاسم المحفوظ: ', 'Saved name: ') + s.name + ' · ' : ''}<span class="mono">Routerly 2.0.0</span></p></section></div>`;
+    <section class="panel stack"><h2>${T('بياناتك', 'Your data')}</h2><p class="mut">${T('أسماء الأجهزة والخطة والقياسات محفوظة في المتصفح ده، وأرقام الاستهلاك في ملف على جهازك. مفيش حساب ولا سيرفر.', 'Device names, plans and results live in this browser; usage numbers live in a file on this computer. No account, no server.')}</p><div class="acts"><button class="btn o" data-act="export">${T('نزّل نسخة', 'Download a copy')}</button><button class="btn o" data-act="import">${T('رجّع نسخة', 'Restore a copy')}</button><button class="btn bad" data-act="wipe">${T('امسح كل حاجة', 'Erase everything')}</button></div><input type="file" id="file" accept="application/json" hidden data-chg="file"><p class="mut sm">${s.name && s.email !== 'guest@routerly' ? T('الاسم المحفوظ: ', 'Saved name: ') + s.name + ' · ' : ''}<span class="mono">Routerly 2.1.0</span></p></section></div>`;
   },
 };
 function proxyUrl() { return 'http://' + location.hostname + ':' + BRIDGE.proxyPort + '/'; }
@@ -629,7 +722,7 @@ function deviceDialog(mac) {
 }
 function setup() {
   return h`${head(T('شغّل Routerly على جهازك', 'Run Routerly on your computer'), T('برنامج صغير مفتوح الكود. بيشتغل على جهازك بس، وبيكلم شبكة بيتك بس.', 'A small open-source program. It runs only on your computer and talks only to your home network.'), demoOffer())}
-  <section class="panel"><ol class="steps"><li>${T('نزّل Node.js (النسخة LTS) من ', 'Install Node.js (the LTS version) from ')}<a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a></li><li>${T('نزّل الملفين دول في فولدر واحد:', 'Save these two files in one folder:')}<div class="acts" style="margin:8px 0"><a class="btn o" href="bridge.js" download="bridge.js">bridge.js</a><a class="btn o" href="index.html" download="index.html">index.html</a></div></li><li>${T('افتح الـterminal جوه الفولدر واكتب:', 'Open a terminal in that folder and run:')}${code('node bridge.js')}</li></ol><p class="mut">${T('المتصفح هيفتح لوحده على نسختك المحلية.', 'Your browser opens the local copy by itself.')}</p></section>
+  <section class="panel"><ol class="steps"><li>${T('نزّل Node.js (النسخة LTS) من ', 'Install Node.js (the LTS version) from ')}<a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a></li><li>${T('نزّل Routerly وفكّ الضغط في أي فولدر:', 'Download Routerly and extract it anywhere:')}<div class="acts" style="margin:8px 0"><a class="btn" href="routerly.zip" download="routerly.zip">${T('نزّل Routerly', 'Download Routerly')}</a></div></li><li>${T('دبل كليك على ', 'Double-click ')}<span class="path">start.bat</span>${T('. على Mac وLinux اكتب في الـterminal:', '. On Mac and Linux run:')}${code('node bridge.js')}</li></ol><p class="mut">${T('المتصفح هيفتح لوحده على نسختك المحلية.', 'Your browser opens the local copy by itself.')}</p></section>
   <div class="note warn">${T('برنامج ويندوز الجاهز (exe) متوقف. النسخة 1.0 فيها ثغرة بتخلّي أي موقع مفتوح يكلم راوترك وهي شغّالة. لو عندك، اقفله وامسحه، واستخدم الخطوات اللي فوق لحد ما تنزل نسخة 2.', 'The ready-made Windows program (exe) is paused. Version 1.0 has a flaw that lets any open website talk to your router while it runs. If you have it, close and delete it, and use the steps above until version 2 is out.')}</div>
   <p class="mut sm" style="margin-top:16px">${T('مش عاوز تسطّب حاجة؟ افتح ', 'Prefer not to install anything? Open ')}<a href="https://192.168.1.1" target="_blank" rel="noopener noreferrer" class="mono">192.168.1.1</a>${T(' في تبويب لوحده. تحذير الشهادة بيظهر لأن الراوتر بيعمل شهادته بنفسه.', ' in its own tab. The certificate warning appears because the router signs its own.')}</p>`;
 }
@@ -677,7 +770,7 @@ function render(focus) {
   $('#root').innerHTML = flat(h`${S.demo && h`<div class="demo" role="note"><span>${T('مثال للعرض: كل الأرقام والأجهزة دي متخيّلة', 'Demo: every number and device here is made up')}</span><button data-act="demo">${T('اقفل المثال', 'Close demo')}</button></div>`}
   <div class="shell"><aside class="side"><a class="brand" href="#home">${ic('router')}Routerly</a><nav aria-label="${T('الأقسام', 'Sections')}"><ul class="nav">${navItems()}</ul></nav></aside>
   <main class="main" id="main"><div class="strip"><a class="brand" href="#home">${ic('router')}Routerly</a><div id="strip" style="display:contents">${leds(v)}</div><div class="tools"><button class="ib" id="tb" data-act="theme" aria-label="${T('غيّر الألوان', 'Switch colours')}">${ic('moon')}</button><button class="ib" id="lb" data-act="lang" lang="${T('en', 'ar')}">${T('EN', 'ع')}</button></div></div><div id="view">${VIEWS[page](v)}</div></main></div>
-  <nav class="tabs" aria-label="${T('الأقسام', 'Sections')}">${['home', 'devices', 'browser', 'traffic'].map(tab)}<button data-act="more">${ic('more')}${T('المزيد', 'More')}</button></nav>`);
+  <nav class="tabs" aria-label="${T('الأقسام', 'Sections')}">${['home', 'usage', 'devices', 'browser'].map(tab)}<button data-act="more">${ic('more')}${T('المزيد', 'More')}</button></nav>`);
   if (focus) { scrollTo(0, 0); $('#view h1').focus({ preventScroll: true }); }
   else if (keep && document.getElementById(keep)) document.getElementById(keep).focus({ preventScroll: true });
 }
@@ -721,7 +814,14 @@ const ACT = {
     toast(T('اتنزّلت، ومن غير باسورد الواي فاي', 'Downloaded, without the Wi-Fi password'));
   },
   import() { $('#file').click(); },
-  wipe() { if (confirm(T('هيتمسح كل اللي حفظته هنا: الأسماء والخطط والقياسات. متأكد؟', 'This erases names, plans and results saved here. Continue?'))) { Object.keys(EXPORT).forEach((k) => store.del(k)); location.reload(); } },
+  range(v) { S.range = v; paintUsage(); }, allSites() { S.allSites = !S.allSites; paintUsage(); },
+  async track(v) { if (demoStop()) return; const b = $('#trk'); if (b) b.disabled = true; if (await usagePost('track', { on: v === '1' })) toast(v === '1' ? T('العدّاد اشتغل. اقفل المتصفح وافتحه عشان يعدّ كل حاجة.', 'Meter is on. Restart your browser so everything is counted.') : T('العدّاد وقف', 'Meter is off')); },
+  planOpen() {
+    if (demoStop()) return; const p = S.usage.plan;
+    dialog(T('باقة النت', 'Internet plan'), h`<form id="pform" class="stack"><label class="f">${T('حجم الباقة (جيجا)', 'Plan size (GB)')}<input class="ltr" type="number" name="gb" min="0" max="100000" step="any" required value="${p.gb || ''}" placeholder="140"></label><label class="f">${T('بتتجدد يوم كام في الشهر؟', 'Renews on which day of the month?')}<input class="ltr" type="number" name="day" min="1" max="31" required value="${p.day}"></label><label class="f">${T('استهلكت كام قبل ما العدّاد يبدأ؟ (جيجا)', 'Used before counting started (GB)')}<small>${T('من تطبيق شركة النت، للشهر ده بس. سيبه 0 لو مش عارف.', 'From your provider’s app, this cycle only. Leave 0 if unsure.')}</small><input class="ltr" type="number" name="before" min="0" max="100000" step="any" value="${p.before}"></label><div class="acts"><button class="btn">${T('احفظ', 'Save')}</button></div></form>`);
+  },
+  async usageClear() { if (demoStop()) return; if (confirm(T('هتتمسح كل أرقام الاستهلاك من على الجهاز، ومفيش رجوع. تكمّل؟', 'This erases all usage numbers from this computer and cannot be undone. Continue?')) && await usagePost('clear', {})) toast(T('اتمسحت', 'Erased')); },
+  async wipe() { if (confirm(T('هيتمسح كل اللي حفظته هنا: الأسماء والخطط والقياسات وأرقام الاستهلاك. متأكد؟', 'This erases names, plans, results and usage numbers. Continue?'))) { if (BRIDGE && !await usagePost('clear', {})) return; Object.keys(EXPORT).forEach((k) => store.del(k)); location.reload(); } },
 };
 const CHG = {
   watch(e) { store.set('watch', e.checked); if (e.checked && window.Notification && Notification.permission === 'default') Notification.requestPermission(); watch(); },
@@ -764,10 +864,12 @@ document.addEventListener('submit', (ev) => {
     plan.members[i] = { ...was, name: was.name && was.name[LANG] === n ? was.name : [n, n], from: d.get('from'), to: d.get('to'), limit: Math.min(24, Math.max(0, Number(d.get('limit')) || 0)), macs, devs: macs.length, cats: d.getAll('cat').map((k) => CATS[k]), safe: d.has('safe') };
     persist();
   }
+  if (f.id === 'pform') { usagePost('plan', { gb: d.get('gb'), day: d.get('day'), before: d.get('before') || 0 }).then((ok) => { if (ok) { $('#dlg').close(); toast(T('اتحفظت', 'Saved')); if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } }); return; }
   $('#dlg').close(); render();
 });
-addEventListener('hashchange', () => render(true));
-render(); refresh(); watch();
+addEventListener('hashchange', () => { render(true); if (page === 'usage' || page === 'home') loadUsage(); });
+render(); refresh(); watch(); loadUsage();
+if (BRIDGE) { let n = 0; setInterval(() => { if (!document.hidden && page === 'usage' || ++n % 12 === 0) loadUsage(); }, 5000); }
 </script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 {
   "name": "routerly",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "description": "Routerly — جسر محلي لصفحة التحكم في الراوتر",
   "bin": "bridge.js",
   "scripts": {
     "start": "node bridge.js",
-    "test": "node --test test/bridge.test.js"
+    "test": "node --test"
   },
   "engines": { "node": ">=18" },
   "pkg": {
